@@ -2,6 +2,7 @@ import { version } from '../../package.json'
 import { platform, arch } from '@tauri-apps/plugin-os'
 import { openUrl } from '@tauri-apps/plugin-opener'
 import { i18n } from '@/locales'
+import { toast } from '@/utils/feedback'
 
 const GITHUB_API = 'https://api.github.com/repos/HarmlessFunny/notes/releases/latest'
 const MIRROR_PREFIX = 'https://gh-proxy.org/'
@@ -91,12 +92,12 @@ export async function checkForUpdate(showUpToDate = false): Promise<UpdateInfo |
 
     if (!latestVersion) return null
     if (!isNewer(latestVersion, version)) {
-      if (showUpToDate) ElMessage.info(i18n.global.t('update.upToDate'))
+      if (showUpToDate) toast.info(i18n.global.t('update.upToDate'))
       return null
     }
     const downloadUrl = await buildDownloadUrl(tag)
     if (!downloadUrl) {
-      if (showUpToDate) ElMessage.warning(i18n.global.t('update.unsupported'))
+      if (showUpToDate) toast.warning(i18n.global.t('update.unsupported'))
       return null
     }
     return {

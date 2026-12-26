@@ -27,12 +27,12 @@ const handleFormSubmit = async (_formData: NoteFormData, _fileList: UploadFile[]
 <style scoped>
 .container {
   padding: 15px 10px;
-  font-family: var(--el-font-family);
+  font-family: var(--van-base-font);
 }
 
 .page-title {
   text-align: center;
-  color: var(--el-text-color-primary);
+  color: var(--van-text-color);
   margin-bottom: 30px;
   font-size: 32px;
   font-weight: 600;

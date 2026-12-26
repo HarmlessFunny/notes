@@ -1,12 +1,9 @@
 <template>
     <div class="thinking-block">
         <div class="thinking-header" @click="toggle">
-            <el-icon :size="12"><Cpu /></el-icon>
+            <van-icon name="cluster-o" size="12" />
             <span>{{ t('ai.thinking') }}</span>
-            <el-icon :size="12" class="thinking-toggle-icon">
-                <ArrowDown v-if="isExpanded" />
-                <ArrowRight v-else />
-            </el-icon>
+            <van-icon :name="isExpanded ? 'arrow-down' : 'arrow'" size="12" class="thinking-toggle-icon" />
         </div>
         <div v-show="isExpanded" class="thinking-body">{{ thinking }}</div>
     </div>
@@ -14,7 +11,6 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { Cpu, ArrowDown, ArrowRight } from '@element-plus/icons-vue'
 import { useI18n } from 'vue-i18n'
 
 const props = defineProps<{
@@ -34,7 +30,7 @@ const isExpanded = computed(() => expanded.value || (props.autoExpand && !!props
 
 <style scoped>
 .thinking-block {
-    background: var(--el-fill-color-light);
+    background: var(--van-active-color);
     border-radius: 8px;
     padding: 4px 8px;
     font-size: 13px;
@@ -44,13 +40,13 @@ const isExpanded = computed(() => expanded.value || (props.autoExpand && !!props
     display: flex;
     align-items: center;
     gap: 4px;
-    color: var(--el-text-color-secondary);
+    color: var(--van-text-color-2);
     cursor: pointer;
     user-select: none;
 }
 
 .thinking-header:hover {
-    color: var(--el-color-primary);
+    color: var(--van-primary-color);
 }
 
 .thinking-toggle-icon {
@@ -58,7 +54,7 @@ const isExpanded = computed(() => expanded.value || (props.autoExpand && !!props
 }
 
 .thinking-body {
-    color: var(--el-text-color-secondary);
+    color: var(--van-text-color-2);
     font-style: italic;
     white-space: pre-wrap;
     word-break: break-word;

@@ -49,26 +49,26 @@ export const useCacheStore = defineStore('cache', () => {
     }
 
     const darkModeMediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
+    const systemDark = ref(darkModeMediaQuery.matches)
+    const isDark = computed(() => themeMode.value === 'dark' || (themeMode.value === 'system' && systemDark.value))
 
-    function applyTheme(mode: ThemeMode) {
-        const isDark = mode === 'dark' || (mode === 'system' && darkModeMediaQuery.matches)
+    watch(isDark, (dark) => {
         const root = document.documentElement
         root.classList.add('no-transition')
-        root.classList.toggle('dark', isDark)
+        root.classList.toggle('van-theme-dark', dark)
         requestAnimationFrame(() => root.classList.remove('no-transition'))
-    }
+    }, { immediate: true })
 
     watch(themeMode, (val) => {
         localStorage.setItem(THEME_KEY, val)
-        applyTheme(val)
-    }, { immediate: true })
+    })
 
     watch(localeSetting, (val) => {
         localStorage.setItem(LOCALE_KEY, val)
     })
 
-    const darkModeHandler = () => {
-        if (themeMode.value === 'system') applyTheme('system')
+    const darkModeHandler = (e: MediaQueryListEvent) => {
+        systemDark.value = e.matches
     }
     darkModeMediaQuery.addEventListener('change', darkModeHandler)
     window.addEventListener('beforeunload', () => {
@@ -112,6 +112,7 @@ export const useCacheStore = defineStore('cache', () => {
         visionEnabled,
         aiStatusLoaded,
         themeMode,
+        isDark,
         aiConfig,
         localeSetting,
         effectiveLocale,

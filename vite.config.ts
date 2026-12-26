@@ -2,7 +2,7 @@ import { fileURLToPath, URL } from 'node:url'
 import { resolve } from 'node:path'
 import { existsSync, readdirSync, unlinkSync, readFileSync, writeFileSync } from 'node:fs'
 import { defineConfig, type Plugin } from 'vite'
-import { ElementPlusResolver } from 'unplugin-vue-components/resolvers'
+import { VantResolver } from '@vant/auto-import-resolver'
 import vue from '@vitejs/plugin-vue'
 import vueDevTools from 'vite-plugin-vue-devtools'
 import AutoImport from 'unplugin-auto-import/vite'
@@ -38,8 +38,8 @@ export default defineConfig({
     vue(),
     vueDevTools(),
     katexFontOptimizer(),
-    AutoImport({ resolvers: [ElementPlusResolver()] }),
-    Components({ resolvers: [ElementPlusResolver()] }),
+    AutoImport({ resolvers: [VantResolver()] }),
+    Components({ resolvers: [VantResolver()] }),
   ],
   resolve: {
     alias: {
@@ -72,7 +72,7 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (!id.includes('node_modules')) return
-          if (id.includes('element-plus') || id.includes('@element-plus')) return 'element-plus'
+          if (id.includes('/vant/') || id.includes('@vant/')) return 'vant'
           if (id.includes('katex') || id.includes('marked') || id.includes('highlight.js') || id.includes('dompurify')) return 'markdown'
           if (id.includes('vue') || id.includes('pinia') || id.includes('vue-i18n')) return 'vue-core'
           return 'vendor'

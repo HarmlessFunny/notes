@@ -3,26 +3,21 @@
         <template v-if="!showEditForm">
             <div class="header-section">
                 <div class="title-row">
-                    <el-button text @click="router.back()" :icon="ArrowLeft" class="back-button">
+                    <van-button size="small" plain type="primary" icon="arrow-left" class="back-button" @click="router.back()">
                         {{ $t('common.back') }}
-                    </el-button>
-                    <el-breadcrumb separator="/">
-                        <el-breadcrumb-item>{{ note.subject }}</el-breadcrumb-item>
-                        <el-breadcrumb-item>{{ note.title }}</el-breadcrumb-item>
-                    </el-breadcrumb>
+                    </van-button>
+                    <div class="breadcrumb">{{ note.subject }} / {{ note.title }}</div>
                 </div>
-                <div class="header-row">
-                    <div class="buttons">
-                        <el-button type="warning" @click="handleExportZip" :icon="Document" :loading="exportLoading" :disabled="exportLoading">
-                            {{ $t('notes.view.exportNote') }}
-                        </el-button>
-                        <el-button type="primary" @click="showEditForm = true" :icon="Edit">
-                            {{ $t('notes.view.editNote') }}
-                        </el-button>
-                        <el-button type="danger" @click="deleteCurrentNote" :icon="Delete">
-                            {{ $t('notes.view.deleteNote') }}
-                        </el-button>
-                    </div>
+                <div class="buttons">
+                    <van-button size="small" type="warning" icon="down" :loading="exportLoading" :disabled="exportLoading" @click="handleExportZip">
+                        {{ $t('notes.view.exportNote') }}
+                    </van-button>
+                    <van-button size="small" type="primary" icon="edit" @click="showEditForm = true">
+                        {{ $t('notes.view.editNote') }}
+                    </van-button>
+                    <van-button size="small" type="danger" icon="delete-o" @click="deleteCurrentNote">
+                        {{ $t('notes.view.deleteNote') }}
+                    </van-button>
                 </div>
             </div>
             <div>
@@ -30,8 +25,7 @@
             </div>
             <div v-if="note.imgs.length > 0" class="image-container" ref="imagesRef">
                 <div v-for="(img, index) in note.imgs" :key="img" class="image-item" :style="itemStyles[index]">
-                    <el-image :src="`${baseUrl}/uploads/images/${img}`" alt="Note Image" :initial-index="index"
-                        @click="showPreview = true; previewIndex = index" @load="onImageLoaded(index, $event)" />
+                    <van-image :src="`${baseUrl}/uploads/images/${img}`" alt="Note Image" @click="openPreview(index)" @load="onImageLoaded(index, $event)" />
                 </div>
             </div>
         </template>
@@ -42,19 +36,17 @@
         }" :initial-images="note!.imgs" @submit="handleEditSubmit" @cancel="showEditForm = false" />
     </div>
     <div v-else class="container">
-        <el-empty :description="$t('notes.view.notFound')" />
+        <van-empty :description="$t('notes.view.notFound')" />
     </div>
-    <el-image-viewer v-if="showPreview" :url-list="(note?.imgs ?? []).map(item => `${baseUrl}/uploads/images/${item}`)" show-progress
-        hide-on-click-modal :max-scale="7" :min-scale="0.2" :initial-index="previewIndex" @close="showPreview = false"
-        :infinite="false" />
 </template>
 
 <script setup lang="ts">
 defineOptions({ name: 'NoteDetail' })
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Edit, Delete, ArrowLeft, Document } from '@element-plus/icons-vue'
+import { showImagePreview } from 'vant'
 import NoteForm from '@/components/NoteForm.vue'
+import MarkdownRenderer from '@/components/MarkdownRenderer.vue'
 import { useNoteDetail } from '@/hooks/useNoteDetail'
 import { useWaterfallLayout } from '@/hooks/useWaterfallLayout'
 import { exportNoteToZip } from '@/utils/export'
@@ -80,8 +72,25 @@ const exportLoading = ref(false)
 const imagesRef = ref<HTMLElement | null>(null)
 
 const imagesList = computed(() => note.value?.imgs ?? [])
+const previewUrls = computed(() => imagesList.value.map(item => `${baseUrl}/uploads/images/${item}`))
 
 const { itemStyles, onImageLoaded, resetLayout } = useWaterfallLayout(imagesRef, imagesList)
+
+function openPreview(index: number) {
+    previewIndex.value = index
+    showPreview.value = true
+}
+
+watch(showPreview, (visible) => {
+    if (visible && previewUrls.value.length > 0) {
+        showImagePreview({
+            images: previewUrls.value,
+            startPosition: previewIndex.value,
+            closeOnClickOverlay: true,
+        })
+    }
+    showPreview.value = false
+})
 
 // 根据路由参数拉取笔记
 watch(() => route.params.title, async (newTitle) => {
@@ -104,62 +113,59 @@ async function handleExportZip() {
 
 <style scoped>
 .container {
-    padding: 40px 20px;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    padding: 20px 14px;
+    font-family: var(--van-base-font);
     line-height: 1.8;
-    color: var(--el-text-color-primary);
+    color: var(--van-text-color);
+}
+
+.header-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 20px;
 }
 
 .title-row {
     display: flex;
     align-items: center;
-    padding-bottom: 15px;
-    border-bottom: 3px solid var(--el-color-primary);
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--van-primary-color);
     gap: 12px;
 }
 
-.back-button {
-    flex-shrink: 0;
-    font-size: 1rem !important;
-    font-weight: normal !important;
-    color: var(--el-color-primary) !important;
-}
-
-.back-button :deep(.el-icon) {
-    font-size: 1rem !important;
-}
-
-.header-section :deep(.el-breadcrumb) {
-    font-size: 1.8rem;
+.breadcrumb {
+    font-size: 1.3rem;
     font-weight: 700;
-    color: var(--el-text-color-primary);
+    color: var(--van-text-color);
     word-break: break-all;
 }
 
-.header-section :deep(.el-breadcrumb__inner) {
-    color: var(--el-text-color-primary);
-    font-weight: 700;
+.buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
 }
 
-.header-section :deep(.el-breadcrumb__inner):hover {
-    color: var(--el-text-color-primary);
-    font-weight: 700;
+.buttons :deep(.van-button) {
+    flex: 1;
+    min-width: 100px;
 }
 
 .page-content {
-    font-size: 1.1rem;
-    color: var(--el-text-color-primary);
-    margin-bottom: 40px;
-    padding: 25px;
-    background-color: var(--el-bg-color);
-    border: 1px solid var(--el-border-color-light);
+    font-size: 1.05rem;
+    color: var(--van-text-color);
+    margin-bottom: 30px;
+    padding: 16px;
+    background-color: var(--van-background-2);
+    border: 1px solid var(--van-border-color);
     border-radius: 8px;
     word-break: break-word;
 }
 
 .image-container {
     position: relative;
-    margin-top: 30px;
+    margin-top: 24px;
     min-height: 100px;
 }
 
@@ -169,52 +175,19 @@ async function handleExportZip() {
     cursor: zoom-in;
     transition: all 0.3s ease;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-    background-color: var(--el-fill-color);
+    background-color: var(--van-background-3);
 }
 
-.image-item:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
-}
-
-.image-item :deep(.el-image) {
+.image-item :deep(.van-image) {
     width: 100%;
     height: auto;
     display: block;
 }
 
-.image-item :deep(.el-image img) {
+.image-item :deep(.van-image__img) {
     width: 100% !important;
     height: auto !important;
     object-fit: contain !important;
-}
-
-@media (max-width: 768px) {
-    .container {
-        padding: 20px 15px;
-    }
-
-    .header-section :deep(.el-breadcrumb) {
-        font-size: 1.3rem;
-    }
-
-    .page-content {
-        font-size: 1rem;
-        padding: 20px;
-    }
-
-    .buttons {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-    }
-
-    .buttons .el-button {
-        font-size: 13px;
-        padding: 7px 12px;
-        flex: 1;
-        min-width: 100px;
-    }
 }
 
 @media (max-width: 480px) {
@@ -222,72 +195,18 @@ async function handleExportZip() {
         padding: 12px 10px;
     }
 
-    .header-section {
-        gap: 10px;
-        margin-bottom: 20px;
-    }
-
-    .header-row {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-
-    .buttons {
-        width: 100%;
-        gap: 6px;
-    }
-
-    .buttons .el-button {
-        flex: 1;
-        justify-content: center;
-        font-size: 12px;
-        padding: 7px 8px;
+    .breadcrumb {
+        font-size: 1.1rem;
     }
 
     .page-content {
         font-size: 0.95rem;
         padding: 14px;
-        margin-bottom: 24px;
     }
 
-    .title-row {
-        padding-bottom: 10px;
+    .buttons :deep(.van-button) {
+        font-size: 12px;
+        min-width: 90px;
     }
-
-    .back-button {
-        font-size: 0.85rem !important;
-    }
-
-    .header-section :deep(.el-breadcrumb) {
-        font-size: 1.1rem;
-    }
-}
-
-.header-section {
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-    margin-bottom: 30px;
-}
-
-.header-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 15px;
-}
-
-.buttons {
-    display: flex;
-    gap: 10px;
-}
-
-.buttons .el-button {
-    margin: auto;
-}
-
-.dark .title-row {
-    border-bottom-color: var(--el-border-color);
 }
 </style>

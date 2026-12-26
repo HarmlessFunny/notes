@@ -137,7 +137,7 @@ AI 功能（对话复习）的 API 配置在网页右上角 ⚙️ 设置：
 
 - **文案定义** — `src/locales/zh-CN.ts` 与 `en-US.ts`（en 以 zh 结构推导类型）；组件内通过 `useI18n()` / `$t()` 取 key
 - **语言传递** — 前端对本地 API 请求自动携带 `X-Lang: zh|en` 请求头；后端 `i18n.rs` 的 `Lang` 提取器读取该头，本地化所有接口错误消息（含磁盘 I/O 异常）
-- **添加新语言** — 在 `src/locales/` 新建 `<code>.ts` 并按 `zh-CN.ts` 结构翻译，到 `index.ts` 注册（locale 值、语言显示名、Element Plus 组件文案）；后端文案为内联 `i18n::text(lang, zh, en)` 双语对，新增语言需同步补充
+- **添加新语言** — 在 `src/locales/` 新建 `<code>.ts` 并按 `zh-CN.ts` 结构翻译，到 `index.ts` 注册（locale 值、语言显示名、Vant 组件文案）；后端文案为内联 `i18n::text(lang, zh, en)` 双语对，新增语言需同步补充
 - **AI 层文案** — AI 工具执行结果（成功/错误摘要）与默认系统提示词跟随界面语言本地化（工具执行走 `i18n::text(lang, zh, en)`，`lang` 由 `X-Lang` 请求头透传）；工具定义名称/描述（`description`）仍固定中文，面向模型语义稳定
 
 ## 数据存储
@@ -226,7 +226,7 @@ notes/
 
 ### 前端
 - Vue 3 + TypeScript + Vite
-- Element Plus
+- Vant 4（移动端优先）
 - Pinia + Vue Router
 - Marked + KaTeX (Markdown 渲染)
 

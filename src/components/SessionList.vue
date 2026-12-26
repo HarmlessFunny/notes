@@ -2,25 +2,21 @@
     <div class="session-panel">
         <div class="session-header">
             <span class="session-header-label">{{ $t('ai.session.sessions') }}</span>
-            <el-button type="primary" size="small" :icon="Plus" :disabled="disabled" @click="$emit('create')">
+            <van-button type="primary" size="small" icon="plus" :disabled="disabled" @click="$emit('create')">
                 {{ $t('ai.session.newChat') }}
-            </el-button>
+            </van-button>
         </div>
         <div class="session-list">
-            <el-empty v-if="sessions.length === 0" :description="$t('ai.session.empty')" :image-size="56" />
+            <van-empty v-if="sessions.length === 0" :description="$t('ai.session.empty')" image-size="56" />
             <div v-for="s in sessions" :key="s.id" class="session-item" :class="{ active: s.id === activeId }" @click="select(s)">
-                <el-input v-if="editingId === s.id" ref="renameInputRef" v-model="editingTitle" size="small"
-                    :placeholder="$t('ai.session.renamePlaceholder')" class="rename-input" @click.stop
+                <input v-if="editingId === s.id" ref="renameInputRef" v-model="editingTitle" class="rename-input"
+                    :placeholder="$t('ai.session.renamePlaceholder')" @click.stop
                     @keyup.enter="confirmRename" @keyup.esc="cancelRename" @blur="confirmRename" />
                 <template v-else>
                     <span class="session-title">{{ s.title || $t('ai.session.defaultTitle') }}</span>
                     <div class="session-actions" @click.stop>
-                        <el-icon :title="$t('ai.session.rename')" class="session-icon" @click="startRename(s)">
-                            <EditPen />
-                        </el-icon>
-                        <el-icon :title="$t('ai.session.delete')" class="session-icon danger" @click="remove(s)">
-                            <Delete />
-                        </el-icon>
+                        <van-icon name="edit" :title="$t('ai.session.rename')" class="session-icon" @click="startRename(s)" />
+                        <van-icon name="delete-o" :title="$t('ai.session.delete')" class="session-icon danger" @click="remove(s)" />
                     </div>
                 </template>
             </div>
@@ -31,10 +27,9 @@
 <script setup lang="ts">
 defineOptions({ name: 'SessionList' })
 import { ref, nextTick } from 'vue'
-import { Plus, EditPen, Delete } from '@element-plus/icons-vue'
-import { ElMessageBox } from 'element-plus'
 import { useI18n } from 'vue-i18n'
 import type { AiSession } from '@/types'
+import { confirmDialog } from '@/utils/feedback'
 
 const props = defineProps<{
     sessions: AiSession[]
@@ -53,7 +48,7 @@ const { t } = useI18n()
 
 const editingId = ref<string | null>(null)
 const editingTitle = ref('')
-const renameInputRef = ref<{ focus: () => void } | null>(null)
+const renameInputRef = ref<HTMLInputElement | null>(null)
 
 function select(s: AiSession) {
     if (editingId.value === s.id) return
@@ -84,11 +79,12 @@ function confirmRename() {
 
 async function remove(s: AiSession) {
     if (props.disabled) return
-    const ok = await ElMessageBox.confirm(t('ai.session.deleteConfirm'), t('common.warning'), {
-        confirmButtonText: t('common.confirm'),
-        cancelButtonText: t('common.cancel'),
-        type: 'warning'
-    }).then(() => true).catch(() => false)
+    const ok = await confirmDialog(
+        t('ai.session.deleteConfirm'),
+        t('common.warning'),
+        t('common.confirm'),
+        t('common.cancel'),
+    ).then(() => true).catch(() => false)
     if (!ok) return
     emit('delete', s.id)
 }
@@ -113,7 +109,7 @@ async function remove(s: AiSession) {
 .session-header-label {
     font-size: 13px;
     font-weight: 600;
-    color: var(--el-text-color-secondary);
+    color: var(--van-text-color-2);
 }
 
 .session-list {
@@ -137,22 +133,22 @@ async function remove(s: AiSession) {
 }
 
 .session-item:hover {
-    background-color: var(--el-fill-color-light);
+    background-color: var(--van-active-color);
 }
 
 .session-item.active {
-    background-color: var(--el-color-primary-light-9);
+    background-color: var(--app-primary-soft);
 }
 
 .session-item.active .session-title {
-    color: var(--el-color-primary);
+    color: var(--van-primary-color);
     font-weight: 600;
 }
 
 .session-title {
     flex: 1;
     font-size: 14px;
-    color: var(--el-text-color-regular);
+    color: var(--van-text-color);
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -174,27 +170,38 @@ async function remove(s: AiSession) {
 }
 
 .session-icon {
-    font-size: 15px;
-    color: var(--el-text-color-placeholder);
+    font-size: 17px;
+    color: var(--van-text-color-3);
     cursor: pointer;
     padding: 2px;
     border-radius: 4px;
 }
 
 .session-icon:hover {
-    color: var(--el-color-primary);
-    background-color: var(--el-fill-color);
+    color: var(--van-primary-color);
+    background-color: var(--van-active-color);
 }
 
 .session-icon.danger:hover {
-    color: var(--el-color-danger);
+    color: var(--van-danger-color);
 }
 
 .rename-input {
     flex: 1;
+    min-width: 0;
+    height: 28px;
+    padding: 0 6px;
+    border: 1px solid var(--van-primary-color);
+    border-radius: 4px;
+    background: var(--van-background-2);
+    color: var(--van-text-color);
+    font-size: 13px;
+    outline: none;
 }
 
-.rename-input :deep(.el-input__wrapper) {
-    padding: 0 6px;
+@media (pointer: coarse) {
+    .session-actions {
+        opacity: 1;
+    }
 }
 </style>

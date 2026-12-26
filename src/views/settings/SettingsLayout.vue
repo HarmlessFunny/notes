@@ -1,10 +1,10 @@
 <template>
     <div class="container">
         <div class="settings-card">
-            <el-tabs :model-value="route.path" @tab-change="handleTabChange">
-                <el-tab-pane name="/settings/base" :label="$t('settings.tabBasic')" />
-                <el-tab-pane name="/settings/ai" :label="$t('settings.tabAi')" />
-            </el-tabs>
+            <van-tabs :model-value="route.path" @change="handleTabChange">
+                <van-tab name="/settings/base" :title="$t('settings.tabBasic')" />
+                <van-tab name="/settings/ai" :title="$t('settings.tabAi')" />
+            </van-tabs>
             <router-view />
         </div>
     </div>
@@ -27,33 +27,22 @@ function handleTabChange(name: string | number) {
 
 <style scoped>
 .container {
-    padding: 15px 10px;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    padding: 12px 10px;
+    font-family: var(--van-base-font);
     line-height: 1.8;
-    color: var(--el-text-color-primary);
-}
-
-.back-button {
-    flex-shrink: 0;
-    font-size: 1rem !important;
-    font-weight: normal !important;
-    color: var(--el-color-primary) !important;
+    color: var(--van-text-color);
 }
 
 .settings-card {
-    background-color: var(--el-bg-color);
-    border: 1px solid var(--el-border-color-light);
+    background-color: var(--van-background-2);
+    border: 1px solid var(--van-border-color);
     border-radius: 8px;
-    padding: 20px 24px;
+    overflow: hidden;
 }
 
 @media (max-width: 768px) {
     .container {
-        padding: 20px 15px;
-    }
-
-    .settings-card {
-        padding: 16px;
+        padding: 12px 8px;
     }
 }
 </style>

@@ -251,36 +251,36 @@ onUnmounted(() => {
 }
 
 /* 暗色模式覆盖 */
-.dark .markdown-body {
+.van-theme-dark .markdown-body {
     --color-canvas-default: transparent;
     color-scheme: dark;
-    color: var(--el-text-color-primary) !important;
+    color: var(--van-text-color) !important;
 }
-.dark .markdown-body table tr,
-.dark .markdown-body table th,
-.dark .markdown-body table td {
-    background-color: var(--el-bg-color) !important;
-    border-color: var(--el-border-color) !important;
+.van-theme-dark .markdown-body table tr,
+.van-theme-dark .markdown-body table th,
+.van-theme-dark .markdown-body table td {
+    background-color: var(--van-background-2) !important;
+    border-color: var(--van-border-color) !important;
 }
-.dark .markdown-body table tr:nth-child(2n) {
-    background-color: var(--el-fill-color-light) !important;
+.van-theme-dark .markdown-body table tr:nth-child(2n) {
+    background-color: var(--van-active-color) !important;
 }
-.dark .markdown-body pre,
-.dark .markdown-body code {
-    background-color: var(--el-fill-color) !important;
-    color: var(--el-text-color-primary) !important;
+.van-theme-dark .markdown-body pre,
+.van-theme-dark .markdown-body code {
+    background-color: var(--van-background-3) !important;
+    color: var(--van-text-color) !important;
 }
-.dark .markdown-body pre code {
+.van-theme-dark .markdown-body pre code {
     background-color: transparent !important;
 }
-.dark .markdown-body blockquote {
-    color: var(--el-text-color-secondary);
-    border-left-color: var(--el-border-color);
+.van-theme-dark .markdown-body blockquote {
+    color: var(--van-text-color-2);
+    border-left-color: var(--van-border-color);
 }
-.dark .markdown-body hr {
-    background-color: var(--el-border-color);
+.van-theme-dark .markdown-body hr {
+    background-color: var(--van-border-color);
 }
-.dark .markdown-body th {
+.van-theme-dark .markdown-body th {
     font-weight: 600;
 }
 </style>

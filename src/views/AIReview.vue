@@ -1,9 +1,9 @@
 <template>
-    <div class="container">
+    <div class="container ai-full">
         <div v-if="!configured" class="unconfigured-hint">
-            <el-icon :size="48" color="var(--el-text-color-placeholder)"><ChatDotRound /></el-icon>
+            <van-icon name="chat-o" size="48" color="var(--van-text-color-3)" />
             <h3>{{ $t('ai.unconfiguredTitle') }}</h3>
-            <p>{{ $t('ai.unconfiguredHintPrefix') }} <el-icon><Setting /></el-icon> {{ $t('ai.unconfiguredHintSuffix') }}</p>
+            <p>{{ $t('ai.unconfiguredHintPrefix') }} <van-icon name="setting-o" /> {{ $t('ai.unconfiguredHintSuffix') }}</p>
         </div>
         <template v-else>
             <div class="chat-layout">
@@ -14,27 +14,23 @@
                             @switch="handleSwitchSession" @create="handleCreateSession" @rename="handleRenameSession"
                             @delete="handleDeleteSession" />
                         <div class="sidebar-collapse-btn" @click="sidebarOpen = false">
-                            <el-icon :size="14">
-                                <DArrowLeft />
-                            </el-icon>
+                            <van-icon name="arrow-left" size="14" />
                         </div>
                     </div>
                     <div v-else class="sidebar-expand" @click="sidebarOpen = true">
-                        <el-icon :size="16">
-                            <DArrowRight />
-                        </el-icon>
+                        <van-icon name="arrow" size="16" />
                     </div>
                 </aside>
 
                 <div class="chat-main">
                     <div class="chat-header">
                         <template v-if="narrow">
-                            <el-button class="header-btn" :icon="ChatLineSquare" text circle :disabled="!ready"
+                            <van-button class="header-btn" icon="chat-o" plain :disabled="!ready"
                                 @click="drawerVisible = true" />
                         </template>
                         <span class="current-session-title">{{ currentSessionTitle }}</span>
-                        <el-button v-if="narrow" class="header-btn" :icon="Plus" text circle :loading="sending"
-                            :disabled="!ready || sending" :title="$t('ai.session.newChat')" @click="handleCreateSession" />
+                        <van-button v-if="narrow" class="header-btn" icon="plus" plain :disabled="!ready || sending"
+                            :title="$t('ai.session.newChat')" @click="handleCreateSession" />
                     </div>
 
                     <div ref="messageListRef" class="message-list">
@@ -50,33 +46,38 @@
                     <div ref="inputAreaRef" class="input-area">
                         <div v-if="selectedImages.length" class="image-preview-list">
                             <div v-for="(img, idx) in selectedImages" :key="idx" class="image-preview-item">
-                                <el-image :src="img.preview" class="image-preview-thumb" :preview-src-list="[img.preview]" preview-teleported />
-                                <el-icon class="remove-image-btn" @click="removeImage(idx)"><Close /></el-icon>
+                                <van-image :src="img.preview" class="image-preview-thumb" fit="cover"
+                                    @click="showImagePreview([img.preview])" />
+                                <van-icon name="cross" class="remove-image-btn" @click="removeImage(idx)" />
                             </div>
                         </div>
                         <div class="input-row">
-                            <el-button v-if="visionEnabled" :icon="Picture" circle @click="triggerUpload" :disabled="sending || uploading" />
+                            <van-button v-if="visionEnabled" icon="photo-o" round :disabled="sending || uploading" @click="triggerUpload" />
                             <input v-if="visionEnabled" ref="fileInputRef" type="file" multiple accept="image/*" class="hidden-input" @change="onFileChange" />
-                            <el-input v-model="inputMessage" type="textarea" :autosize="{ minRows: 1, maxRows: 6 }"
-                                resize="none" :placeholder="inputPlaceholder" class="message-input"
-                                @keydown="onInputKeydown" />
-                            <el-button v-if="sending" class="stop-btn" :icon="VideoPause" circle :title="$t('ai.stop')"
+                            <van-field v-model="inputMessage" type="textarea" :autosize="{ maxHeight: 150 }"
+                                class="message-input" :placeholder="inputPlaceholder" @keydown="onInputKeydown" />
+                            <van-button v-if="sending" class="stop-btn" icon="stop-circle" round :title="$t('ai.stop')"
                                 @click="stopGenerating" />
-                            <el-button type="primary" class="send-btn" :icon="Top" @click="sendMessage" :loading="sending"
-                                :disabled="(!inputMessage.trim() && !selectedImages.length) || sending || uploading">
+                            <van-button type="primary" class="send-btn" :icon="narrow ? 'tosend' : ''" :loading="sending"
+                                :disabled="(!inputMessage.trim() && !selectedImages.length) || sending || uploading"
+                                @click="sendMessage">
                                 {{ uploading ? $t('ai.uploading') : $t('ai.send') }}
-                            </el-button>
+                            </van-button>
                         </div>
                     </div>
                 </div>
             </div>
 
             <!-- 移动端会话抽屉 -->
-            <el-drawer v-model="drawerVisible" :title="$t('ai.session.sessions')" direction="ltr" size="min(300px, 80vw)">
+            <van-popup v-model:show="drawerVisible" position="left" :style="{ width: 'min(300px, 80vw)', height: '100%' }">
+                <div class="drawer-header">
+                    <span>{{ $t('ai.session.sessions') }}</span>
+                    <van-icon name="cross" size="18" @click="drawerVisible = false" />
+                </div>
                 <SessionList :sessions="sessions" :active-id="activeSessionId" :disabled="sending"
                     @create="handleCreateSession" @switch="handleDrawerSwitch" @rename="handleRenameSession"
                     @delete="handleDeleteSession" />
-            </el-drawer>
+            </van-popup>
         </template>
     </div>
 </template>
@@ -85,8 +86,8 @@
 defineOptions({ name: 'AIReview' })
 import { ref, computed, watch, nextTick, onMounted, onUnmounted, onActivated } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Top, Picture, Close, ChatLineSquare, Setting, Plus, DArrowLeft, DArrowRight, VideoPause, ChatDotRound } from '@element-plus/icons-vue'
-import { ElMessage } from 'element-plus'
+import { showImagePreview } from 'vant'
+import { toast } from '@/utils/feedback'
 import SessionList from '@/components/SessionList.vue'
 import ChatMessageItem from '@/components/chat/ChatMessageItem.vue'
 import { useAutoScroll } from '@/composables/useAutoScroll'
@@ -130,7 +131,6 @@ const {
     ready,
     ensureReady,
     switchSession,
-    createSession,
     createDraftSession,
     deleteSession,
     renameSession,
@@ -149,7 +149,7 @@ const currentSessionTitle = computed(() => {
 
 function handleCreateSession() {
     if (chatMessages.value.length === 0) {
-        ElMessage.info(t('ai.session.alreadyNew'))
+        toast.info(t('ai.session.alreadyNew'))
         return
     }
     createDraftSession()
@@ -160,7 +160,7 @@ function handleCreateSession() {
 
 function handleSwitchSession(id: string) {
     if (sending.value) {
-        ElMessage.info(t('ai.session.switchBusy'))
+        toast.info(t('ai.session.switchBusy'))
         return
     }
     router.push(`/ai/${id}`)
@@ -168,13 +168,13 @@ function handleSwitchSession(id: string) {
 
 async function handleRenameSession(id: string, title: string) {
     const ok = await renameSession(id, title)
-    if (ok) ElMessage.success(t('ai.session.renameSuccess'))
+    if (ok) toast.success(t('ai.session.renameSuccess'))
 }
 
 async function handleDeleteSession(id: string) {
     const ok = await deleteSession(id)
     if (ok) {
-        ElMessage.success(t('ai.session.deleteSuccess'))
+        toast.success(t('ai.session.deleteSuccess'))
         if (activeSessionId.value) {
             router.replace(`/ai/${activeSessionId.value}`)
         }
@@ -183,7 +183,7 @@ async function handleDeleteSession(id: string) {
 
 function handleDrawerSwitch(id: string) {
     if (sending.value) {
-        ElMessage.info(t('ai.session.switchBusy'))
+        toast.info(t('ai.session.switchBusy'))
         return
     }
     drawerVisible.value = false
@@ -276,9 +276,10 @@ watch(chatMessages, () => {
     margin: 0;
     padding: 0;
     flex: 1;
+    height: 100%;
     display: flex;
     flex-direction: column;
-    font-family: var(--el-font-family);
+    font-family: var(--van-base-font);
     overflow: hidden;
     min-height: 0;
 }
@@ -292,8 +293,8 @@ watch(chatMessages, () => {
 .session-sidebar {
     width: 240px;
     flex-shrink: 0;
-    background: var(--el-bg-color);
-    border-right: 1px solid var(--el-border-color-light);
+    background: var(--van-background-2);
+    border-right: 1px solid var(--van-border-color);
     transition: width 0.2s ease;
     overflow: hidden;
 }
@@ -321,13 +322,13 @@ watch(chatMessages, () => {
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    color: var(--el-text-color-placeholder);
+    color: var(--van-text-color-3);
     border-radius: 6px 0 0 6px;
 }
 
 .sidebar-collapse-btn:hover {
-    color: var(--el-color-primary);
-    background: var(--el-fill-color-light);
+    color: var(--van-primary-color);
+    background: var(--van-active-color);
 }
 
 .sidebar-expand {
@@ -337,12 +338,12 @@ watch(chatMessages, () => {
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    color: var(--el-text-color-placeholder);
+    color: var(--van-text-color-3);
 }
 
 .sidebar-expand:hover {
-    color: var(--el-color-primary);
-    background: var(--el-fill-color-light);
+    color: var(--van-primary-color);
+    background: var(--van-active-color);
 }
 
 .chat-main {
@@ -358,10 +359,10 @@ watch(chatMessages, () => {
     align-items: center;
     gap: 8px;
     height: 44px;
-    padding: 0 16px;
+    padding: 0 12px;
     box-sizing: border-box;
-    border-bottom: 1px solid var(--el-border-color-light);
-    background: var(--el-bg-color);
+    border-bottom: 1px solid var(--van-border-color);
+    background: var(--van-background-2);
     flex-shrink: 0;
 }
 
@@ -369,7 +370,7 @@ watch(chatMessages, () => {
     font-size: 14px;
     font-weight: 600;
     line-height: 1;
-    color: var(--el-text-color-primary);
+    color: var(--van-text-color);
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -378,7 +379,8 @@ watch(chatMessages, () => {
 }
 
 .header-btn {
-    font-size: 16px;
+    height: 30px;
+    flex-shrink: 0;
 }
 
 .unconfigured-hint {
@@ -388,7 +390,7 @@ watch(chatMessages, () => {
     align-items: center;
     justify-content: center;
     gap: 12px;
-    color: var(--el-text-color-placeholder);
+    color: var(--van-text-color-3);
 }
 
 .unconfigured-hint h3 {
@@ -408,17 +410,17 @@ watch(chatMessages, () => {
 .message-list {
     flex: 1;
     overflow-y: auto;
-    padding: 20px;
+    padding: 16px;
     display: flex;
     flex-direction: column;
     gap: 16px;
 }
 
 .input-area {
-    padding: 12px 20px;
+    padding: 10px 14px;
     flex-shrink: 0;
-    background: var(--el-bg-color);
-    border-top: 1px solid var(--el-border-color-light);
+    background: var(--van-background-2);
+    border-top: 1px solid var(--van-border-color);
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -426,7 +428,7 @@ watch(chatMessages, () => {
 
 .input-row {
     display: flex;
-    align-items: center;
+    align-items: flex-end;
     gap: 8px;
 }
 
@@ -442,21 +444,20 @@ watch(chatMessages, () => {
     height: 56px;
     border-radius: 6px;
     overflow: hidden;
-    border: 1px solid var(--el-border-color-light);
+    border: 1px solid var(--van-border-color);
     flex-shrink: 0;
 }
 
 .image-preview-thumb {
     width: 100%;
     height: 100%;
-    object-fit: cover;
 }
 
 .remove-image-btn {
     position: absolute;
     top: 2px;
     right: 2px;
-    font-size: 12px;
+    font-size: 14px;
     color: white;
     background: rgba(0, 0, 0, 0.5);
     border-radius: 50%;
@@ -466,24 +467,38 @@ watch(chatMessages, () => {
 
 .message-input {
     flex: 1;
+    padding: 0;
+    background: var(--van-background);
+    border-radius: 8px;
+}
+
+.message-input :deep(.van-field__body) {
+    padding: 8px 10px;
 }
 
 .send-btn {
-    padding: 0 20px;
+    flex-shrink: 0;
+    height: 36px;
 }
 
 .stop-btn {
     flex-shrink: 0;
+    height: 36px;
 }
 
 .hidden-input {
     display: none;
 }
 
-@media (max-width: 768px) {
-    .input-area {
-        padding: 12px 16px;
-    }
+.drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--van-text-color);
+    border-bottom: 1px solid var(--van-border-color);
 }
 
 @media (max-width: 480px) {
@@ -493,20 +508,11 @@ watch(chatMessages, () => {
     }
 
     .input-area {
-        padding: 10px 12px;
+        padding: 8px 10px;
     }
 
     .send-btn {
-        padding: 0 14px;
         font-size: 13px;
-    }
-
-    .send-btn .el-icon {
-        margin-right: 0;
-    }
-
-    .send-btn span {
-        display: none;
     }
 }
 </style>

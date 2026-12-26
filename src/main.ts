@@ -5,9 +5,6 @@ import { createPinia } from 'pinia'
 import axios from 'axios'
 import { i18n, currentLang } from '@/locales'
 
-// Element Plus 暗色模式 CSS 变量
-import 'element-plus/theme-chalk/dark/css-vars.css'
-
 declare global {
   interface Window { __API_BASE__?: string }
 }
@@ -42,46 +39,48 @@ app.mount('#app')
 // 全局样式
 const style = document.createElement('style')
 style.textContent = `
+  :root {
+    --app-primary-soft: rgba(25, 137, 250, 0.08);
+    --app-danger-soft: rgba(238, 10, 36, 0.08);
+    --app-danger-border: rgba(238, 10, 36, 0.25);
+  }
+  .van-theme-dark {
+    --app-primary-soft: rgba(25, 137, 250, 0.16);
+    --app-danger-soft: rgba(238, 10, 36, 0.18);
+    --app-danger-border: rgba(238, 10, 36, 0.4);
+  }
   *, *::before, *::after {
     box-sizing: border-box;
   }
   html {
-    background-color: var(--el-bg-color);
+    background-color: var(--van-background);
   }
   body {
+    margin: 0;
     overflow-x: hidden;
     -webkit-overflow-scrolling: touch;
-    background-color: var(--el-bg-color);
+    background-color: var(--van-background);
+    color: var(--van-text-color);
+    font-family: var(--van-base-font);
   }
 
-
-
-  /* 切换主题时临时禁用过渡，防止 el 自带 transition 产生动画（排除 switch，保持按钮手感） */
-  .no-transition, .no-transition *:not(.el-switch):not(.el-switch *) {
+  /* 切换主题时临时禁用过渡，防止内置 transition 产生动画（排除 switch，保持按钮手感） */
+  .no-transition, .no-transition *:not(.van-switch):not(.van-switch *) {
     transition-duration: 0s !important;
   }
 
-  .dark .markdown-body {
+  .van-theme-dark .markdown-body {
     color-scheme: dark;
     --color-canvas-default: transparent;
   }
-  .dark img {
+  .van-theme-dark img {
     opacity: 0.85;
   }
-  .dark img:hover {
+  .van-theme-dark img:hover {
     opacity: 1;
   }
-  .dark .el-image-viewer__img {
+  .van-theme-dark .van-image-preview__image {
     opacity: 1;
   }
-
-  /* 暗色模式下降低按钮亮度，避免在深色背景上刺眼 */
-  .dark .el-button--primary,
-  .dark .el-button--success,
-  .dark .el-button--warning,
-  .dark .el-button--danger {
-    filter: brightness(0.82);
-  }
-
 `
 document.head.appendChild(style)

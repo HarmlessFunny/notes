@@ -1,12 +1,15 @@
 <template>
-  <el-dialog v-model="visible" :title="$t('update.found')" width="420px" align-center append-to-body :close-on-click-modal="false">
-    <p class="update-tip">{{ $t('update.body', { version: info?.latestVersion }) }}</p>
-    <template #footer>
-      <el-button @click="visible = false">{{ $t(cancelText) }}</el-button>
-      <el-button type="primary" plain @click="openMirror">{{ $t('update.mirror') }}</el-button>
-      <el-button type="primary" @click="openDownload">{{ $t('update.download') }}</el-button>
-    </template>
-  </el-dialog>
+  <van-popup v-model:show="visible" round :close-on-click-overlay="false" class="update-popup">
+    <div class="update-content">
+      <h3 class="update-title">{{ $t('update.found') }}</h3>
+      <p class="update-tip">{{ $t('update.body', { version: info?.latestVersion }) }}</p>
+      <div class="update-actions">
+        <van-button block @click="visible = false">{{ $t(cancelText) }}</van-button>
+        <van-button block plain type="primary" @click="openMirror">{{ $t('update.mirror') }}</van-button>
+        <van-button block type="primary" @click="openDownload">{{ $t('update.download') }}</van-button>
+      </div>
+    </div>
+  </van-popup>
 </template>
 
 <script setup lang="ts">
@@ -44,8 +47,32 @@ function openMirror() {
 </script>
 
 <style scoped>
+.update-popup {
+  width: min(420px, 90vw);
+}
+
+.update-content {
+  padding: 24px 20px 20px;
+}
+
+.update-title {
+  margin: 0 0 12px;
+  font-size: 18px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--van-text-color);
+}
+
 .update-tip {
-  margin: 0;
-  color: var(--el-text-color-regular);
+  margin: 0 0 20px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--van-text-color-2);
+}
+
+.update-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 </style>

@@ -2,6 +2,7 @@ import { save } from '@tauri-apps/plugin-dialog'
 import { invoke } from '@tauri-apps/api/core'
 import { shareFile } from '@choochmeque/tauri-plugin-sharekit-api'
 import { i18n, currentLang } from '@/locales'
+import { toast } from '@/utils/feedback'
 
 const t = (key: string, params?: Record<string, unknown>) => params ? i18n.global.t(key, params) : i18n.global.t(key)
 
@@ -24,15 +25,15 @@ export async function exportNotesToZip(titles: string[]): Promise<void> {
     if (isAndroid) {
       await shareFile(savedPath, { mimeType: 'application/zip', title: 'notes.zip' })
     } else {
-      ElMessage.success(t('file.exportSuccess', { path: savedPath }))
+      toast.success(t('file.exportSuccess', { path: savedPath }))
     }
   } catch (e: any) {
     console.error('Export failed:', e)
     if (/cancel/i.test(e?.message || '')) {
-      ElMessage.info(t('file.shareCancelled'))
+      toast.info(t('file.shareCancelled'))
       return
     }
-    ElMessage.error(e?.message || t('file.exportFailed'))
+    toast.error(e?.message || t('file.exportFailed'))
   }
 }
 

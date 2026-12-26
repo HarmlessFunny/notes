@@ -1,4 +1,7 @@
 import { createI18n } from 'vue-i18n'
+import { Locale as VantLocale } from 'vant'
+import vantZhCN from 'vant/es/locale/lang/zh-CN'
+import vantEnUS from 'vant/es/locale/lang/en-US'
 import zhCN from './zh-CN'
 import enUS from './en-US'
 
@@ -28,6 +31,7 @@ export function currentLang(): string {
 export function setLocale(locale: Locale) {
     i18n.global.locale.value = locale
     document.documentElement.lang = locale
+    VantLocale.use(locale, locale === 'en-US' ? vantEnUS : vantZhCN)
 }
 
 export function detectSystemLocale(): Locale {

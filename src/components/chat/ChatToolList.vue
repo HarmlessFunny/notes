@@ -1,7 +1,7 @@
 <template>
     <div class="tool-list">
         <div v-for="tool in tools" :key="`${tool.round}-${tool.name}`" class="tool-card" :class="{ failed: !tool.success }">
-            <el-icon :size="13"><Cpu /></el-icon>
+            <van-icon name="cluster-o" size="13" />
             <span class="tool-name">{{ toolNames[tool.name] ?? tool.name }}</span>
             <span class="tool-args" :title="JSON.stringify(tool.arguments)">{{ formatArgs(tool) }}</span>
             <span v-if="!tool.success || !isMutationTool(tool.name)" class="tool-summary">{{ tool.summary }}</span>
@@ -11,7 +11,6 @@
 </template>
 
 <script setup lang="ts">
-import { Cpu } from '@element-plus/icons-vue'
 import { useChatTools } from '@/composables/useChatTools'
 import type { ToolCallInfo } from '@/utils/stream'
 
@@ -34,27 +33,27 @@ const { toolNames, isMutationTool, formatArgs } = useChatTools()
     align-items: center;
     gap: 6px;
     font-size: 12px;
-    background: var(--el-fill-color-light);
-    border: 1px solid var(--el-border-color-lighter);
+    background: var(--van-active-color);
+    border: 1px solid var(--van-border-color);
     border-radius: 6px;
     padding: 4px 8px;
-    color: var(--el-text-color-secondary);
+    color: var(--van-text-color-2);
 }
 
 .tool-card.failed {
-    border-color: var(--el-color-danger-light-5);
-    background: var(--el-color-danger-light-9);
+    border-color: var(--app-danger-border);
+    background: var(--app-danger-soft);
 }
 
 .tool-name {
     font-weight: 600;
-    color: var(--el-text-color-primary);
+    color: var(--van-text-color);
     flex-shrink: 0;
 }
 
 .tool-args {
     font-family: monospace;
-    color: var(--el-text-color-secondary);
+    color: var(--van-text-color-2);
     word-break: break-all;
 }
 
@@ -71,10 +70,10 @@ const { toolNames, isMutationTool, formatArgs } = useChatTools()
 }
 
 .tool-status.ok {
-    color: var(--el-color-success);
+    color: var(--van-success-color);
 }
 
 .tool-status.bad {
-    color: var(--el-color-danger);
+    color: var(--van-danger-color);
 }
 </style>

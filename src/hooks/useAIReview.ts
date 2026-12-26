@@ -5,7 +5,7 @@ import { useCacheStore } from '@/stores/cache'
 import { getAiConfigHeaders } from '@/types'
 import type { AiSession, ContentPart } from '@/types'
 import { i18n } from '@/locales'
-import { ElMessage } from 'element-plus'
+import { toast } from '@/utils/feedback'
 
 const t = i18n.global.t
 
@@ -86,7 +86,7 @@ export function useAIReview() {
             const restore = sessions.value.find(s => s.id === lastId) ?? sessions.value[0]!
             await switchSession(restore.id)
         } catch {
-            ElMessage.error(t('ai.session.loadFailed'))
+            toast.error(t('ai.session.loadFailed'))
         }
     }
 
@@ -108,7 +108,7 @@ export function useAIReview() {
             }
             activeMessagesLoaded = true
         } catch {
-            ElMessage.error(t('ai.session.loadMessagesFailed'))
+            toast.error(t('ai.session.loadMessagesFailed'))
         }
         return true
     }
@@ -145,7 +145,7 @@ export function useAIReview() {
                 return session
             }
         } catch {
-            ElMessage.error(t('ai.session.createFailed'))
+            toast.error(t('ai.session.createFailed'))
         }
         return null
     }
@@ -170,7 +170,7 @@ export function useAIReview() {
             const data = await res.json()
             if (data.status !== 'success') return false
         } catch {
-            ElMessage.error(t('ai.session.deleteFailed'))
+            toast.error(t('ai.session.deleteFailed'))
             return false
         }
         sessions.value = sessions.value.filter(s => s.id !== id)
@@ -203,7 +203,7 @@ export function useAIReview() {
             const data = await res.json()
             if (data.status !== 'success') return false
         } catch {
-            ElMessage.error(t('ai.session.renameFailed'))
+            toast.error(t('ai.session.renameFailed'))
             return false
         }
         const s = sessions.value.find(x => x.id === id)
@@ -237,7 +237,7 @@ export function useAIReview() {
             if (data.status !== 'success') return false
             return true
         } catch {
-            ElMessage.warning(t('ai.saveFailed'))
+            toast.warning(t('ai.saveFailed'))
             return false
         }
     }
@@ -315,7 +315,7 @@ export function useAIReview() {
             }
             return urls
         } catch {
-            ElMessage.error(t('ai.uploadFailed'))
+            toast.error(t('ai.uploadFailed'))
             return urls
         } finally {
             uploading.value = false

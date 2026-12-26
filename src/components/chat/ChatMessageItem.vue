@@ -9,38 +9,31 @@
             <template v-else>
                 <template v-for="(part, pi) in message.content" :key="pi">
                     <MarkdownRenderer v-if="part.type === 'text'" class="message-text" :content="part.text" :streaming="streaming" />
-                    <el-image v-else-if="part.type === 'image_url'" :src="resolveImageUrl(part.image_url.url)" class="chat-image"
-                        :preview-src-list="[resolveImageUrl(part.image_url.url)]" preview-teleported />
+                    <van-image v-else-if="part.type === 'image_url'" :src="resolveImageUrl(part.image_url.url)" class="chat-image"
+                        fit="contain" @click="previewImage(resolveImageUrl(part.image_url.url))" />
                 </template>
             </template>
             <div v-if="message.role === 'user'" class="message-actions">
-                <el-icon class="action-btn" :title="t('ai.copy')" @click.stop="copyMessage">
-                    <CopyDocument />
-                </el-icon>
-                <el-icon class="action-btn delete-btn" :title="t('ai.deleteFromHere')" @click.stop="emit('truncate', index)">
-                    <Delete />
-                </el-icon>
+                <van-icon class="action-btn" :name="copied ? 'success' : 'description'" :title="t('ai.copy')" @click.stop="copyMessage" />
+                <van-icon class="action-btn delete-btn" name="delete-o" :title="t('ai.deleteFromHere')" @click.stop="emit('truncate', index)" />
             </div>
             <div v-if="message.role === 'assistant' && !sending" class="message-actions">
-                <el-icon class="action-btn" :title="t('ai.copy')" @click.stop="copyMessage">
-                    <CopyDocument />
-                </el-icon>
-                <el-icon class="action-btn" :title="t('ai.regenerate')" @click.stop="emit('retry', index)">
-                    <Refresh />
-                </el-icon>
+                <van-icon class="action-btn" :name="copied ? 'success' : 'description'" :title="t('ai.copy')" @click.stop="copyMessage" />
+                <van-icon class="action-btn" name="replay" :title="t('ai.regenerate')" @click.stop="emit('retry', index)" />
             </div>
         </div>
     </div>
 </template>
 
 <script setup lang="ts">
-import { CopyDocument, Delete, Refresh } from '@element-plus/icons-vue'
-import { ElMessage } from 'element-plus'
+import { ref } from 'vue'
+import { showImagePreview } from 'vant'
 import { useI18n } from 'vue-i18n'
 import MarkdownRenderer from '@/components/MarkdownRenderer.vue'
 import ChatThinkingBlock from '@/components/chat/ChatThinkingBlock.vue'
 import ChatToolList from '@/components/chat/ChatToolList.vue'
 import { resolveImageUrl } from '@/utils/mediaUrl'
+import { toast } from '@/utils/feedback'
 import type { ChatMsg } from '@/hooks/useAIReview'
 
 const props = defineProps<{
@@ -58,6 +51,11 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+const copied = ref(false)
+
+function previewImage(url: string) {
+    showImagePreview([url])
+}
 
 async function copyMessage() {
     let text = ''
@@ -82,7 +80,9 @@ async function copyMessage() {
         document.execCommand('copy')
         document.body.removeChild(ta)
     }
-    ElMessage.success(t('ai.copied'))
+    toast.success(t('ai.copied'))
+    copied.value = true
+    setTimeout(() => { copied.value = false }, 1500)
 }
 </script>
 
@@ -105,14 +105,14 @@ async function copyMessage() {
 }
 
 .message-item.user .message-text {
-    background: var(--el-color-primary);
+    background: var(--van-primary-color);
     color: white;
     border-radius: 12px 12px 0 12px;
 }
 
 .message-item:not(.user) .message-text {
-    color: var(--el-text-color-primary);
-    background: var(--el-fill-color-light);
+    color: var(--van-text-color);
+    background: var(--van-active-color);
 }
 
 .message-content {
@@ -142,17 +142,18 @@ async function copyMessage() {
 }
 
 .action-btn {
-    font-size: 14px;
-    color: var(--el-text-color-placeholder);
+    font-size: 15px;
+    color: var(--van-text-color-3);
     cursor: pointer;
+    padding: 2px 4px;
 }
 
 .action-btn:hover {
-    color: var(--el-color-primary);
+    color: var(--van-primary-color);
 }
 
 .action-btn.delete-btn:hover {
-    color: var(--el-color-danger);
+    color: var(--van-danger-color);
 }
 
 .message-text :deep(img) {
@@ -170,13 +171,6 @@ async function copyMessage() {
     overflow: hidden;
 }
 
-.chat-image :deep(img) {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    max-height: 300px;
-}
-
 @media (max-width: 480px) {
     .message-text {
         padding: 8px 12px;
@@ -185,6 +179,10 @@ async function copyMessage() {
 
     .message-content {
         max-width: 90%;
+    }
+
+    .message-actions {
+        opacity: 1;
     }
 }
 </style>

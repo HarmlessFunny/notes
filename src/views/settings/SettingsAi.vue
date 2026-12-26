@@ -1,54 +1,68 @@
 <template>
-    <div>
-        <el-form label-position="top">
-            <el-form-item :label="$t('settings.api.baseUrl')">
-                <el-autocomplete
-                    v-model="form.baseUrl"
-                    :fetch-suggestions="queryBaseUrlSuggestions"
-                    :placeholder="$t('settings.api.baseUrlPlaceholder')"
-                    clearable
-                >
-                    <template #default="{ item }">
-                        <div class="base-url-option">
-                            <span class="base-url-label">{{ item.label }}</span>
-                            <span class="base-url-value">{{ item.value }}</span>
-                        </div>
+    <div class="settings-ai">
+        <van-cell-group inset class="ai-fields">
+            <div class="block-field">
+                <div class="block-label">{{ $t('settings.api.baseUrl') }}</div>
+                <van-field v-model="form.baseUrl" :placeholder="$t('settings.api.baseUrlPlaceholder')" clearable
+                    @focus="baseUrlFocused = true" @blur="baseUrlFocused = false" />
+                <div v-if="baseUrlFocused && baseUrlSuggestions.length" class="suggestion-list">
+                    <div v-for="s in baseUrlSuggestions" :key="s.value" class="suggestion-item" @mousedown.prevent="form.baseUrl = s.value">
+                        <span class="base-url-label">{{ s.label }}</span>
+                        <span class="base-url-value">{{ s.value }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="block-field">
+                <div class="block-label">{{ $t('settings.api.apiKey') }}</div>
+                <van-field v-model="form.apiKey" :type="showApiKey ? 'text' : 'password'"
+                    :placeholder="$t('settings.api.apiKeyPlaceholder')" clearable>
+                    <template #right-icon>
+                        <van-icon :name="showApiKey ? 'closed-eye' : 'eye-o'" @click="showApiKey = !showApiKey" />
                     </template>
-                </el-autocomplete>
-            </el-form-item>
-            <el-form-item :label="$t('settings.api.apiKey')">
-                <el-input v-model="form.apiKey" type="password" show-password :placeholder="$t('settings.api.apiKeyPlaceholder')" />
-            </el-form-item>
-            <el-form-item :label="$t('settings.api.modelName')">
-                <el-autocomplete
-                    v-model="form.modelName"
-                    :fetch-suggestions="fetchModelSuggestions"
-                    :placeholder="$t('settings.api.modelNamePlaceholder')"
-                    clearable
-                />
-            </el-form-item>
-            <el-form-item :label="$t('settings.api.vision')" label-position="left" label-width="70px">
-                <el-switch v-model="form.visionEnabled" />
-                <span class="inline-label">{{ $t('settings.api.showThinking') }}</span>
-                <el-switch v-model="form.showThinking" />
-            </el-form-item>
-            <el-form-item :label="$t('settings.api.reasoning')" label-position="left">
-                <el-slider v-model="reasoningLevel" :min="0" :max="6" :step="1" :show-tooltip="false"
-                    style="width: 200px; margin: 0 5px" />
+                </van-field>
+            </div>
+
+            <div class="block-field">
+                <div class="block-label">{{ $t('settings.api.modelName') }}</div>
+                <van-field v-model="form.modelName" :placeholder="$t('settings.api.modelNamePlaceholder')" clearable
+                    @focus="modelFocused = true; refreshModelSuggestions(form.modelName)"
+                    @blur="modelFocused = false"
+                    @update:model-value="refreshModelSuggestions" />
+                <div v-if="modelFocused && modelSuggestions.length" class="suggestion-list">
+                    <div v-for="s in modelSuggestions" :key="s.value" class="suggestion-item" @mousedown.prevent="form.modelName = s.value">
+                        {{ s.value }}
+                    </div>
+                </div>
+            </div>
+
+            <van-cell :title="$t('settings.api.vision')" center>
+                <template #right-icon>
+                    <van-switch v-model="form.visionEnabled" />
+                </template>
+            </van-cell>
+            <van-cell :title="$t('settings.api.showThinking')" center>
+                <template #right-icon>
+                    <van-switch v-model="form.showThinking" />
+                </template>
+            </van-cell>
+
+            <div class="reasoning-row">
+                <span class="reasoning-title">{{ $t('settings.api.reasoning') }}</span>
+                <van-slider v-model="reasoningLevel" :min="0" :max="6" :step="1" class="reasoning-slider" />
                 <span class="reasoning-label">{{ reasoningLabel(reasoningLevel) }}</span>
-            </el-form-item>
-            <el-form-item :label="$t('settings.api.systemPrompt')">
-                <el-input
-                    v-model="form.systemPrompt"
-                    type="textarea"
-                    :autosize="{ minRows: 4, maxRows: 12 }"
-                    :placeholder="t('settings.api.defaultPrompt')"
-                />
+            </div>
+
+            <div class="block-field">
+                <div class="block-label">{{ $t('settings.api.systemPrompt') }}</div>
+                <van-field v-model="form.systemPrompt" type="textarea"
+                    :autosize="{ minHeight: 100, maxHeight: 300 }"
+                    :placeholder="t('settings.api.defaultPrompt')" />
                 <div class="prompt-hint">
                     <span>{{ $t('settings.api.promptHint', { timestamp: '{timestamp}' }) }}</span>
                 </div>
-            </el-form-item>
-        </el-form>
+            </div>
+        </van-cell-group>
     </div>
 </template>
 
@@ -65,12 +79,12 @@ const { t } = useI18n()
 
 const store = useCacheStore()
 
-interface BaseUrlSuggestion {
+interface Suggestion {
     value: string
     label: string
 }
 
-const baseUrlSuggestions: BaseUrlSuggestion[] = [
+const BASE_URL_PRESETS: Suggestion[] = [
     { value: 'https://api.deepseek.com', label: 'DeepSeek' },
     { value: 'https://open.bigmodel.cn/api/paas/v4', label: 'GLM' },
     { value: 'https://api.moonshot.cn/v1', label: 'Kimi' },
@@ -82,42 +96,42 @@ const baseUrlSuggestions: BaseUrlSuggestion[] = [
     { value: 'https://openrouter.ai/api/v1', label: 'OpenRouter' },
 ]
 
-function queryBaseUrlSuggestions(queryString: string, cb: (results: BaseUrlSuggestion[]) => void) {
-    const results = queryString
-        ? baseUrlSuggestions.filter(s => s.value.includes(queryString) || s.label.includes(queryString))
-        : baseUrlSuggestions
-    cb(results)
-}
+const baseUrlFocused = ref(false)
+const baseUrlSuggestions = computed(() => {
+    const q = form.baseUrl.trim()
+    return BASE_URL_PRESETS.filter(s => !q || s.value.includes(q) || s.label.includes(q))
+})
 
-const modelCache = ref<BaseUrlSuggestion[]>([])
+const modelFocused = ref(false)
+const modelCache = ref<Suggestion[]>([])
+const modelSuggestions = ref<Suggestion[]>([])
 const lastModelFetch = ref({ baseUrl: '', apiKey: '' })
 
-async function fetchModelSuggestions(queryString: string, cb: (results: BaseUrlSuggestion[]) => void) {
+async function refreshModelSuggestions(query = '') {
     const { baseUrl, apiKey } = form
     if (!baseUrl || !apiKey) {
-        cb([])
+        modelSuggestions.value = []
         return
     }
-
     if (baseUrl !== lastModelFetch.value.baseUrl || apiKey !== lastModelFetch.value.apiKey) {
+        lastModelFetch.value = { baseUrl, apiKey }
         try {
             const res = await axios.get(`${baseUrl}/models`, {
                 headers: { Authorization: `Bearer ${apiKey}` },
             })
             const ids: string[] = (res.data?.data ?? []).map((m: any) => m.id)
             modelCache.value = ids.map(id => ({ value: id, label: '' }))
-            lastModelFetch.value = { baseUrl, apiKey }
         } catch {
             modelCache.value = []
         }
     }
-
-    const results = queryString
-        ? modelCache.value.filter(s => s.value.includes(queryString))
+    const q = query.trim()
+    modelSuggestions.value = q
+        ? modelCache.value.filter(s => s.value.includes(q))
         : modelCache.value
-    cb(results)
 }
 
+const showApiKey = ref(false)
 const REASONING_OPTIONS = ['default', 'disabled', 'low', 'medium', 'high', 'xhigh', 'max']
 
 function reasoningLabel(v: number) {
@@ -182,39 +196,95 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-.inline-label {
-    margin: 0 6px 0 16px;
-    font-size: 14px;
-    color: var(--el-text-color-primary);
-    white-space: nowrap;
+.settings-ai {
+    padding: 4px 0;
 }
 
-.reasoning-label {
-    margin-left: 12px;
+.ai-fields {
+    background: transparent;
+}
+
+.ai-fields :deep(.van-cell-group) {
+    background: transparent;
+}
+
+.ai-fields :deep(.van-cell) {
+    background: var(--van-background);
+}
+
+.block-field {
+    position: relative;
+    padding: 10px 16px;
+    background: var(--van-background);
+}
+
+.block-label {
+    margin-bottom: 6px;
     font-size: 13px;
-    color: var(--el-color-primary);
-    white-space: nowrap;
-    min-width: 60px;
+    color: var(--van-text-color-2);
 }
 
-.base-url-option {
+.suggestion-list {
+    position: absolute;
+    z-index: 20;
+    left: 16px;
+    right: 16px;
+    top: 100%;
+    max-height: 200px;
+    overflow-y: auto;
+    background: var(--van-background-2);
+    border: 1px solid var(--van-border-color);
+    border-radius: 6px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.suggestion-item {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 4px 0;
-    width: 100%;
+    gap: 12px;
+    padding: 10px 12px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.suggestion-item:active {
+    background: var(--van-active-color);
+}
+
+.reasoning-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    background: var(--van-background);
+}
+
+.reasoning-title {
+    font-size: 14px;
+    color: var(--van-text-color);
+    flex-shrink: 0;
+}
+
+.reasoning-slider {
+    flex: 1;
+}
+
+.reasoning-label {
+    font-size: 13px;
+    color: var(--van-primary-color);
+    white-space: nowrap;
+    min-width: 56px;
+    text-align: right;
 }
 
 .base-url-label {
-    font-weight: 400;
-    font-size: 13px;
     flex-shrink: 0;
-    margin-right: 12px;
 }
 
 .base-url-value {
     font-size: 12px;
-    color: #999;
+    color: var(--van-text-color-2);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -223,13 +293,8 @@ onBeforeUnmount(() => {
 }
 
 .prompt-hint {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    width: 100%;
-    gap: 8px;
     font-size: 12px;
-    color: var(--el-text-color-secondary);
+    color: var(--van-text-color-2);
     line-height: 1.5;
     margin-top: 4px;
 }

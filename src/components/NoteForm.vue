@@ -1,71 +1,95 @@
 <template>
-  <el-card class="form-card" shadow="hover" @keydown.ctrl.s.prevent="handleSubmit" @keydown.meta.s.prevent="handleSubmit">
-    <template #header>
-      <span class="card-title">{{ $t(title) }}</span>
-    </template>
+  <div class="form-card" @keydown.ctrl.s.prevent="handleSubmit" @keydown.meta.s.prevent="handleSubmit">
+    <div class="form-header">{{ $t(title) }}</div>
 
-    <el-form-item :label="$t('notes.form.titleLabel')" label-width="80px" required>
-      <el-input v-model="formData.title" :placeholder="$t('notes.form.titlePlaceholder')" clearable />
-    </el-form-item>
+    <van-cell-group inset class="form-fields">
+      <van-field
+        v-model="formData.title"
+        :label="$t('notes.form.titleLabel')"
+        :placeholder="$t('notes.form.titlePlaceholder')"
+        label-width="4.5em"
+        required
+        clearable
+      />
 
-    <el-form-item :label="$t('notes.form.subjectLabel')" label-width="80px" required>
-        <el-autocomplete
+      <div class="subject-field">
+        <van-field
           v-model="formData.subject"
-          :fetch-suggestions="fetchSubjectSuggestions"
+          :label="$t('notes.form.subjectLabel')"
           :placeholder="$t('notes.form.subjectPlaceholder')"
+          label-width="4.5em"
+          required
           clearable
+          @focus="subjectFocused = true"
+          @blur="subjectFocused = false"
         />
-      </el-form-item>
+        <div v-if="subjectFocused && subjectSuggestions.length" class="suggestion-list">
+          <div v-for="s in subjectSuggestions" :key="s" class="suggestion-item" @mousedown.prevent="selectSubject(s)">
+            {{ s }}
+          </div>
+        </div>
+      </div>
 
-      <el-form-item :label="$t('notes.form.contentLabel')" label-width="80px">
+      <div class="block-field">
+        <div class="block-label">{{ $t('notes.form.contentLabel') }}</div>
         <div class="editor-body split">
-          <el-input v-model="formData.content" :placeholder="$t('notes.form.contentPlaceholder')" type="textarea" :rows="1" show-word-limit
-            maxlength="50000" autosize class="editor-input" />
+          <van-field
+            v-model="formData.content"
+            type="textarea"
+            :placeholder="$t('notes.form.contentPlaceholder')"
+            :autosize="{ minHeight: 200, maxHeight: 400 }"
+            maxlength="50000"
+            show-word-limit
+            class="editor-input"
+          />
           <div class="preview-area">
             <MarkdownRenderer v-if="formData.content" :content="formData.content" />
           </div>
         </div>
-      </el-form-item>
+      </div>
 
-      <el-form-item :label="$t('notes.form.imagesLabel')" label-width="80px">
-        <el-upload :auto-upload="false" :on-change="handleFileChange" :on-remove="handleFileRemove"
-          :on-preview="handleFilePreview" :file-list="fileList" accept="image/*" multiple list-type="picture-card">
-          <el-icon>
-            <Plus />
-          </el-icon>
-        </el-upload>
-      </el-form-item>
+      <div class="block-field">
+        <div class="block-label">{{ $t('notes.form.imagesLabel') }}</div>
+        <van-uploader
+          :model-value="uploaderFiles"
+          multiple
+          accept="image/*"
+          :preview-full-image="false"
+          @update:model-value="onUploaderUpdate"
+          @delete="onUploaderDelete"
+          @click-preview="onUploaderPreview"
+        />
+      </div>
+    </van-cell-group>
 
-      <el-form-item>
-        <el-button type="primary" @click="handleSubmit" :disabled="!canSubmit" :loading="submitting"
-          :icon="Paperclip">
-          {{ $t(submitButtonText) }}
-        </el-button>
-        <el-button v-if="showCancelButton" @click="handleCancel">{{ $t('common.cancel') }}</el-button>
-      </el-form-item>
-  </el-card>
-
-  <el-image-viewer v-if="showPreview" :url-list="fileList.map(item => item.url || '')" show-progress
-    :initial-index="previewIndex" @close="closePreview" />
+    <div class="form-actions">
+      <van-button type="primary" block :disabled="!canSubmit" :loading="submitting" icon="link-o" @click="handleSubmit">
+        {{ $t(submitButtonText) }}
+      </van-button>
+      <van-button v-if="showCancelButton" block @click="handleCancel">{{ $t('common.cancel') }}</van-button>
+    </div>
+  </div>
 </template>
 
 <script setup lang="ts">
 defineOptions({ name: 'NoteForm' })
 import { onMounted, watch, computed, ref } from 'vue'
-import { Plus, Paperclip } from '@element-plus/icons-vue'
+import { showImagePreview } from 'vant'
 import type { NoteFormData, UploadFile } from '@/types'
 import { useNotesStore } from '@/stores/notes'
 import MarkdownRenderer from '@/components/MarkdownRenderer.vue'
 
 const notesStore = useNotesStore()
 const subjectsList = computed(() => notesStore.subjectsList)
+const subjectFocused = ref(false)
+const subjectSuggestions = computed(() => {
+  const q = formData.value.subject.trim()
+  return subjectsList.value.filter(s => !q || s.includes(q)).slice(0, 20)
+})
 
-function fetchSubjectSuggestions(queryString: string, cb: (results: { value: string }[]) => void) {
-    const subjects = subjectsList.value.map(s => ({ value: s }))
-    const results = queryString
-        ? subjects.filter(s => s.value.includes(queryString))
-        : subjects
-    cb(results)
+function selectSubject(subject: string) {
+  formData.value.subject = subject
+  subjectFocused.value = false
 }
 
 interface Props {
@@ -115,22 +139,45 @@ const previewIndex = hook?.previewIndex ?? ref(0)
 const showPreview = hook?.showPreview ?? ref(false)
 const submitting = hook?.submitting ?? ref(false)
 
-const handleFileChange = hook?.handleFileChange ?? ((file: UploadFile, newFileList: UploadFile[]) => {
-  fileList.value = newFileList
-  if (file.raw && !file.url) {
-    file.url = URL.createObjectURL(file.raw)
+const uploaderFiles = computed(() => fileList.value.map(item => ({
+  url: item.url,
+  objectUrl: item.url,
+  file: item.raw,
+  isImage: true,
+  status: 'done' as const,
+})))
+
+function onUploaderUpdate(items: { url?: string; objectUrl?: string; file?: File }[]) {
+  // 删除由 @delete 处理，这里只处理新增
+  if (items.length <= fileList.value.length) return
+  const next = [...fileList.value]
+  for (let i = next.length; i < items.length; i++) {
+    const item = items[i]!
+    const raw = item.file
+    const url = item.objectUrl || item.url || (raw ? URL.createObjectURL(raw) : undefined)
+    next.push({
+      uid: Date.now() + i,
+      name: raw?.name || `image-${i}.png`,
+      status: 'success',
+      url,
+      raw,
+    })
   }
-})
+  fileList.value = next
+}
 
-const handleFileRemove = hook?.handleFileRemove ?? ((file: UploadFile, newFileList: UploadFile[]) => {
-  fileList.value = newFileList
-  if (file.url) URL.revokeObjectURL(file.url)
-})
+function onUploaderDelete(_item: unknown, detail: { index: number }) {
+  const removed = fileList.value[detail.index]
+  if (removed?.raw && removed.url) URL.revokeObjectURL(removed.url)
+  fileList.value = fileList.value.filter((_, i) => i !== detail.index)
+}
 
-const handleFilePreview = hook?.handleFilePreview ?? ((file: UploadFile) => {
-  previewIndex.value = fileList.value.indexOf(file)
+function onUploaderPreview(_item: unknown, detail: { index: number }) {
+  previewIndex.value = detail.index
   showPreview.value = true
-})
+  const urls = fileList.value.map(item => item.url).filter((u): u is string => !!u)
+  if (urls.length) showImagePreview(urls, detail.index)
+}
 
 const clearFiles = hook?.clearFiles ?? (() => {
   fileList.value.forEach((item: UploadFile) => {
@@ -177,14 +224,6 @@ const handleCancel = () => {
 
 onMounted(() => {
   initForm()
-  if (!hook) {
-    fileList.value.forEach(item => {
-      if (item.raw) {
-        if (item.url) URL.revokeObjectURL(item.url)
-        item.url = URL.createObjectURL(item.raw)
-      }
-    })
-  }
 })
 
 watch(() => [props.initialData, props.initialImages], () => initForm(), { deep: true })
@@ -193,27 +232,69 @@ defineExpose({ resetForm, clearFiles })
 </script>
 
 <style scoped>
-.card-title {
-  font-size: 20px;
+.form-card {
+  background: var(--van-background-2);
+  border-radius: 8px;
+  padding: 16px 0;
+}
+
+.form-header {
+  font-size: 18px;
   font-weight: 600;
-  color: var(--el-text-color-primary);
+  color: var(--van-text-color);
+  padding: 0 16px 12px;
 }
 
-:deep(.el-form-item__label::before) {
-  content: '*';
-  visibility: hidden;
-  margin-right: 4px;
+.form-fields {
+  background: transparent;
 }
 
-:deep(.el-form-item.is-required .el-form-item__label::before) {
-  visibility: visible;
-  color: var(--el-color-danger);
+.form-fields :deep(.van-cell-group) {
+  background: transparent;
 }
 
-:deep(.el-upload-list__item-thumbnail) {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.form-fields :deep(.van-cell) {
+  background: var(--van-background);
+}
+
+.subject-field,
+.block-field {
+  position: relative;
+}
+
+.suggestion-list {
+  position: absolute;
+  z-index: 20;
+  left: 16px;
+  right: 16px;
+  top: 100%;
+  max-height: 180px;
+  overflow-y: auto;
+  background: var(--van-background-2);
+  border: 1px solid var(--van-border-color);
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.suggestion-item {
+  padding: 10px 12px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.suggestion-item:active {
+  background: var(--van-active-color);
+}
+
+.block-field {
+  padding: 12px 16px;
+  background: var(--van-background);
+}
+
+.block-label {
+  margin-bottom: 8px;
+  font-size: 14px;
+  color: var(--van-text-color);
 }
 
 .editor-body.split {
@@ -226,6 +307,8 @@ defineExpose({ resetForm, clearFiles })
 .editor-body.split .editor-input {
   width: calc(50% - 6px);
   min-width: 0;
+  background: var(--van-background-2);
+  border-radius: 6px;
 }
 
 .editor-body.split .preview-area {
@@ -233,38 +316,27 @@ defineExpose({ resetForm, clearFiles })
   min-width: 0;
 }
 
-.editor-body :deep(.el-textarea__inner) {
-  min-height: 200px !important;
-}
-
 .preview-area {
-  padding: 12px 16px;
-  border: 1px solid var(--el-border-color-light);
-  border-radius: 4px;
+  padding: 12px;
+  border: 1px solid var(--van-border-color);
+  border-radius: 6px;
   overflow-y: auto;
   max-height: 600px;
-  background: var(--el-bg-color-page);
+  background: var(--van-background-2);
 }
 
 .preview-area :deep(.markdown-body) {
   background-color: transparent !important;
 }
 
+.form-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+}
+
 @media (max-width: 768px) {
-  :deep(.el-form-item) {
-    flex-wrap: wrap;
-  }
-
-  :deep(.el-form-item__label) {
-    width: auto !important;
-    padding-bottom: 4px;
-  }
-
-  :deep(.el-form-item__content) {
-    margin-left: 0 !important;
-    width: 100%;
-  }
-
   .editor-body.split {
     flex-direction: column;
   }
@@ -280,23 +352,8 @@ defineExpose({ resetForm, clearFiles })
 }
 
 @media (max-width: 480px) {
-  .card-title {
+  .form-header {
     font-size: 17px;
   }
-
-  :deep(.el-upload--picture-card) {
-    width: 80px;
-    height: 80px;
-  }
-
-  :deep(.el-upload-list--picture-card .el-upload-list__item) {
-    width: 80px;
-    height: 80px;
-  }
-
-  :deep(.el-upload-list--picture-card) {
-    grid-template-columns: repeat(auto-fill, 80px);
-  }
-
 }
 </style>

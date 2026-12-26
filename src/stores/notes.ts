@@ -4,6 +4,7 @@ import { defineStore } from 'pinia'
 import { computed, ref, type Ref } from 'vue'
 import { useCacheStore } from '@/stores/cache'
 import { handleApiError, handleApiSuccess } from '@/utils/error'
+import { confirmDialog } from '@/utils/feedback'
 import { i18n } from '@/locales'
 
 const t = (key: string, params?: Record<string, unknown>) => params ? i18n.global.t(key, params) : i18n.global.t(key)
@@ -71,11 +72,12 @@ export const useNotesStore = defineStore('notes', () => {
     async function deleteNotes(titles: string[]) {
         if (titles.length === 0) return false
         try {
-            const ok = await ElMessageBox.confirm(t('notes.confirmDelete', { titles: titles.join('"、"') }), t('common.warning'), {
-                confirmButtonText: t('common.confirm'),
-                cancelButtonText: t('common.cancel'),
-                type: 'warning'
-            }).then(() => true).catch(() => false)
+            const ok = await confirmDialog(
+                t('notes.confirmDelete', { titles: titles.join('"、"') }),
+                t('common.warning'),
+                t('common.confirm'),
+                t('common.cancel'),
+            ).then(() => true).catch(() => false)
             if (!ok) return false
         } catch {
             return false

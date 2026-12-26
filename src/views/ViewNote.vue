@@ -1,68 +1,70 @@
 <template>
   <div class="container">
-    <el-card class="notes-card" shadow="hover">
-      <template #header>
-        <div class="card-header">
-          <span class="card-title">{{ humanDate }}</span>
-          <el-date-picker v-model="selectedDate" type="date" :placeholder="$t('notes.pickDate')" :format="dateFormat" value-format="x"
-            @change="handleDateChange(selectedDate)" />
+    <div class="notes-card">
+      <div class="card-header">
+        <span class="card-title">{{ humanDate }}</span>
+        <div class="date-actions">
+          <van-button size="small" type="primary" plain @click="showDatePicker = true">
+            {{ $t('notes.pickDate') }}
+          </van-button>
+          <van-button v-if="selectedDate !== null" size="small" icon="cross" @click="handleDateChange(null)" />
         </div>
-      </template>
+      </div>
+
+      <van-search v-model="searchQuery" ref="searchInputRef" :placeholder="$t('notes.searchPlaceholder')" shape="round" clearable class="search-input" />
 
       <div class="notes-toolbar">
-        <el-input ref="searchInputRef" v-model="searchQuery" :placeholder="$t('notes.searchPlaceholder')" clearable class="search-input"
-          :prefix-icon="Search" />
         <div class="toolbar-actions">
-          <el-button type="success" @click="handleImport" :icon="Upload">{{ $t('notes.import') }}</el-button>
+          <van-button size="small" type="success" icon="upgrade" @click="handleImport">{{ $t('notes.import') }}</van-button>
           <template v-if="selectedDate === null && checkedNotes.length > 0">
-            <el-button type="warning" @click="handleExportChecked" :icon="Download" :loading="exportLoading" :disabled="exportLoading">{{ $t('notes.export') }}</el-button>
-            <el-button type="danger" @click="deleteChecked" :icon="Delete">{{ $t('notes.delete') }}</el-button>
+            <van-button size="small" type="warning" icon="down" :loading="exportLoading" :disabled="exportLoading" @click="handleExportChecked">
+              {{ $t('notes.export') }}
+            </van-button>
+            <van-button size="small" type="danger" icon="delete-o" @click="deleteChecked">{{ $t('notes.delete') }}</van-button>
           </template>
         </div>
       </div>
 
       <!-- 搜索无结果提示 -->
-      <el-empty v-if="searchQuery && displayNotes.length === 0" :description="$t('notes.noMatch')" />
-      <el-empty v-else-if="displayNotes.length === 0" :description="$t('notes.empty')" />
+      <van-empty v-if="searchQuery && displayNotes.length === 0" :description="$t('notes.noMatch')" />
+      <van-empty v-else-if="displayNotes.length === 0" :description="$t('notes.empty')" />
 
-      <el-collapse v-model="openSubjects" v-if="displayNotes.length > 0">
-        <el-collapse-item v-for="subject in filteredSubjects" :title="subject" :key="subject" :name="subject">
+      <van-collapse v-model="openSubjects" v-if="displayNotes.length > 0">
+        <van-collapse-item v-for="subject in filteredSubjects" :title="subject" :key="subject" :name="subject">
           <template #title>
-            <div style="display: flex; align-items: center;">
-              <el-checkbox v-if="selectedDate === null" :model-value="isSubjectChecked(subject)"
+            <div class="collapse-title">
+              <van-checkbox v-if="selectedDate === null" :model-value="isSubjectChecked(subject)"
                 :indeterminate="isSubjectIndeterminate(subject)" @change="handleSubjectCheck(subject, $event)"
                 @click.stop />
-              <span style="margin-left: 8px; flex: 1; cursor: pointer;">{{ subject }}</span>
+              <span class="collapse-title-text">{{ subject }}</span>
             </div>
           </template>
           <template v-for="note in displayNotes" :key="note.title">
             <div v-if="note.subject === subject" class="note-item" @click="seeDetail(note.title)">
-              <el-checkbox v-if="selectedDate === null" :model-value="checkedNotes.includes(note.title)"
+              <van-checkbox v-if="selectedDate === null" :model-value="checkedNotes.includes(note.title)"
                 @change="handleNoteCheck(note.title, $event)" @click.stop />
               <span class="note-link">{{ note.title }}</span>
             </div>
           </template>
-        </el-collapse-item>
-      </el-collapse>
-    </el-card>
+        </van-collapse-item>
+      </van-collapse>
+    </div>
+
+    <van-popup v-model:show="showDatePicker" position="bottom" round>
+      <van-date-picker v-model="pickerDate" :title="$t('notes.pickDate')" @confirm="onDateConfirm" @cancel="showDatePicker = false" />
+    </van-popup>
   </div>
 </template>
 
 <script setup lang="ts">
 defineOptions({ name: 'ViewNote' })
-import { Search, Download, Upload, Delete } from '@element-plus/icons-vue'
 import { useViewNote } from '@/hooks/useViewNote'
 import { useCacheStore } from '@/stores/cache'
 import { useNotesStore } from '@/stores/notes'
 import { storeToRefs } from 'pinia'
-import { onMounted, onUnmounted, ref, computed } from 'vue'
+import { onMounted, onUnmounted, ref, computed, watch } from 'vue'
 import { exportNotesToZip } from '@/utils/export'
 import { importNotesFromZip } from '@/utils/import'
-import { useI18n } from 'vue-i18n'
-
-const { locale } = useI18n()
-
-const dateFormat = computed(() => (locale.value === 'zh-CN' ? 'YYYY年MM月DD日' : 'YYYY-MM-DD'))
 
 const cacheStore = useCacheStore()
 const notesStore = useNotesStore()
@@ -85,6 +87,23 @@ const {
 
 const searchInputRef = ref<{ focus: () => void } | null>(null)
 const exportLoading = ref(false)
+const showDatePicker = ref(false)
+
+function toPickerDate(ts: number | null): string[] {
+  const d = ts === null ? new Date() : new Date(ts)
+  return [String(d.getFullYear()), String(d.getMonth() + 1), String(d.getDate())]
+}
+
+const pickerDate = ref<string[]>(toPickerDate(selectedDate.value))
+watch(selectedDate, (val) => { pickerDate.value = toPickerDate(val) })
+
+function onDateConfirm({ selectedValues }: { selectedValues: string[] }) {
+  const [y, m, d] = selectedValues.map(Number)
+  if (y && m && d) {
+    handleDateChange(new Date(y, m - 1, d).getTime())
+  }
+  showDatePicker.value = false
+}
 
 async function handleImport() {
   const ok = await importNotesFromZip()
@@ -115,12 +134,14 @@ onUnmounted(() => document.removeEventListener('keydown', handleGlobalKeydown))
 
 <style scoped>
 .container {
-  padding: 15px 10px;
-  font-family: var(--el-font-family);
+  padding: 12px 10px;
+  font-family: var(--van-base-font);
 }
 
 .notes-card {
-  margin-bottom: 20px;
+  background: var(--van-background-2);
+  border-radius: 8px;
+  padding: 12px;
 }
 
 .card-header {
@@ -129,12 +150,23 @@ onUnmounted(() => document.removeEventListener('keydown', handleGlobalKeydown))
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
+  padding-bottom: 8px;
 }
 
 .card-title {
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 600;
-  color: var(--el-text-color-primary);
+  color: var(--van-text-color);
+}
+
+.date-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.search-input {
+  padding: 12px 0 8px;
 }
 
 .notes-toolbar {
@@ -142,17 +174,27 @@ onUnmounted(() => document.removeEventListener('keydown', handleGlobalKeydown))
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
-  margin-bottom: 16px;
+  margin-bottom: 8px;
 }
 
 .toolbar-actions {
   display: flex;
   gap: 8px;
-  margin-left: auto;
+  flex-wrap: wrap;
+  width: 100%;
 }
 
-.search-input {
-  width: 220px;
+.collapse-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.collapse-title-text {
+  flex: 1;
+  cursor: pointer;
 }
 
 .note-item {
@@ -165,42 +207,23 @@ onUnmounted(() => document.removeEventListener('keydown', handleGlobalKeydown))
 }
 
 .note-item:hover {
-  background-color: var(--el-fill-color-light);
+  background-color: var(--van-active-color);
 }
 
 .note-link {
-  color: var(--el-text-color-regular);
+  color: var(--van-text-color);
   font-size: 15px;
   margin-left: 8px;
   transition: color 0.2s;
 }
 
 .note-item:hover .note-link {
-  color: var(--el-color-primary);
-}
-
-@media (max-width: 768px) {
-  .notes-toolbar {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .search-input {
-    width: 100%;
-  }
-
-  .card-header .el-date-picker {
-    width: 100%;
-  }
-
-  .toolbar-actions {
-    margin-left: 0;
-  }
+  color: var(--van-primary-color);
 }
 
 @media (max-width: 480px) {
   .container {
-    padding: 15px 8px;
+    padding: 10px 8px;
   }
 
   .card-title {

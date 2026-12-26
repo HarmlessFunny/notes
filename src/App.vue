@@ -31,7 +31,7 @@
 
 <script setup lang="ts">
 defineOptions({ name: 'App' })
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useCacheStore } from '@/stores/cache'
 import UpdateDialog from '@/components/UpdateDialog.vue'
@@ -44,6 +44,14 @@ const updateInfo = ref<UpdateInfo | null>(null)
 const router = useRouter()
 
 const pageTitle = computed(() => (router.currentRoute.value.meta.title as string) || 'titles.view')
+
+// 记住最后一次查看的日期路由，切走再点「查看笔记」时恢复原日期
+const lastViewPath = ref('/view/notes/all')
+watch(() => router.currentRoute.value, (route) => {
+  if (route.name === 'view' && route.path.startsWith('/view/notes/')) {
+    lastViewPath.value = route.fullPath
+  }
+}, { immediate: true })
 
 // 底部标签栏选中项：笔记详情页归属“查看笔记”，会话页归属“AI对话”
 const activeTab = computed(() => {
@@ -75,7 +83,7 @@ function handleTabChange(name: string | number) {
       router.push('/publish')
       break
     case 'view':
-      router.push('/view/notes/all')
+      router.push(lastViewPath.value)
       break
     case 'aiReview':
       router.push('/ai')

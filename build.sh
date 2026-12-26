@@ -1,25 +1,28 @@
 #!/usr/bin/env bash
 # Linux 构建脚本，对应 build.bat。产物输出到 release/。
 #
-# 用法: ./build.sh [--force] [--android]
+# 用法: ./build.sh [--force] [--android] [--android-only]
 #   --force    即使前端源码没变化也重新构建前端
 #   --android  额外构建 Android APK（需要 Android SDK/NDK + Java 17）
+#   --android-only  只构建 Android APK，跳过 Linux 二进制
 set -euo pipefail
 
 cd "$(dirname "$0")"
 
 FORCE=0
 BUILD_ANDROID=0
+BUILD_LINUX=1
 for arg in "$@"; do
     case "$arg" in
         --force)   FORCE=1 ;;
         --android) BUILD_ANDROID=1 ;;
+        --android-only) BUILD_ANDROID=1; BUILD_LINUX=0 ;;
         -h|--help)
-            sed -n '2,6p' "$0"
+            sed -n '2,7p' "$0"
             exit 0
             ;;
         *)
-            echo "[ERROR] 未知参数 \"$arg\"。用法: ./build.sh [--force] [--android]" >&2
+            echo "[ERROR] 未知参数 \"$arg\"。用法: ./build.sh [--force] [--android] [--android-only]" >&2
             exit 1
             ;;
     esac
@@ -58,12 +61,14 @@ else
 fi
 echo
 
-echo "[2/2] Building Linux binary..."
-npx tauri build --no-bundle
-cp -f src-tauri/target/release/notes "$RELEASE_DIR/$ARTIFACT_NAME"
-chmod +x "$RELEASE_DIR/$ARTIFACT_NAME"
-echo "[OK] Linux binary -> $RELEASE_DIR/$ARTIFACT_NAME"
-echo
+if [ "$BUILD_LINUX" -eq 1 ]; then
+    echo "[2/2] Building Linux binary..."
+    npx tauri build --no-bundle
+    cp -f src-tauri/target/release/notes "$RELEASE_DIR/$ARTIFACT_NAME"
+    chmod +x "$RELEASE_DIR/$ARTIFACT_NAME"
+    echo "[OK] Linux binary -> $RELEASE_DIR/$ARTIFACT_NAME"
+    echo
+fi
 
 if [ "$BUILD_ANDROID" -eq 1 ]; then
     echo "[+] Building Android APK..."
@@ -93,7 +98,9 @@ echo "  Build complete!"
 echo "========================================"
 echo
 echo "Output: $RELEASE_DIR/"
-echo "  $ARTIFACT_NAME              - Linux executable"
+if [ "$BUILD_LINUX" -eq 1 ]; then
+    echo "  $ARTIFACT_NAME              - Linux executable"
+fi
 if [ "$BUILD_ANDROID" -eq 1 ]; then
     echo "  Notes-Android-arm64-v8a.apk     - Android APK"
 fi

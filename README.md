@@ -23,8 +23,6 @@
 
 ## 下载
 
-[**Windows-x64**](https://github.com/HarmlessFunny/notes/releases/latest/download/Notes-Windows-x64.exe) [**国内镜像**](https://gh-proxy.org/https://github.com/HarmlessFunny/notes/releases/latest/download/Notes-Windows-x64.exe)
-
 [**Linux-x86_64**](https://github.com/HarmlessFunny/notes/releases/latest/download/Notes-Linux-x86_64) [**国内镜像**](https://gh-proxy.org/https://github.com/HarmlessFunny/notes/releases/latest/download/Notes-Linux-x86_64)
 
 [**Android-arm64-v8a**](https://github.com/HarmlessFunny/notes/releases/latest/download/Notes-Android-arm64-v8a.apk) [**国内镜像**](https://gh-proxy.org/https://github.com/HarmlessFunny/notes/releases/latest/download/Notes-Android-arm64-v8a.apk)
@@ -58,7 +56,6 @@ npm run tauri dev
 ### 构建
 
 产物输出到 `release/`：
-- `Notes-Windows-x64.exe`
 - `Notes-Linux-x86_64`
 - `Notes-Android-arm64-v8a.apk`
 
@@ -68,12 +65,13 @@ npm run tauri dev
 .\build.bat          # Windows: 前端 → exe → Android APK
 ./build.sh           # Linux:   前端 → Linux 二进制
 ./build.sh --android # Linux 上额外构建 Android APK
+./build.sh --android-only # 只构建 Android APK（CI 使用）
 ./build.sh --force   # 强制重建前端
 ```
 
-`build.bat` 自动构建前端 → Windows exe → Android APK。首次构建自动生成签名密钥 `src-tauri\keystore.jks`（已存在则复用），保证每次构建签名一致，手机可无缝覆盖安装升级。
+`build.bat` 是 Windows 本地构建脚本（前端 → exe → Android APK），CI 已不再生成 Windows 产物。
 
-`build.sh` 是在 Linux 上对应的脚本，默认只构建前端 + Linux 二进制（Android 需要 SDK/NDK 和 Java，故用 `--android` 显式开启）。
+`build.sh` 默认只构建前端 + Linux 二进制（Android 需要 SDK/NDK 和 Java，故用 `--android` 或 `--android-only` 显式开启）。首次构建 APK 会自动生成签名密钥 `src-tauri/keystore.jks`（已存在则复用），保证每次构建签名一致，手机可无缝覆盖安装升级。
 
 #### 单独构建
 

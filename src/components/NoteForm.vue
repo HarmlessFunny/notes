@@ -75,6 +75,7 @@
 defineOptions({ name: 'NoteForm' })
 import { onMounted, watch, computed, ref } from 'vue'
 import { showImagePreview } from 'vant'
+import 'vant/es/image-preview/style'
 import type { NoteFormData, UploadFile } from '@/types'
 import { useNotesStore } from '@/stores/notes'
 import MarkdownRenderer from '@/components/MarkdownRenderer.vue'
@@ -135,8 +136,6 @@ const canSubmit = hook?.canSubmit ?? computed(() => {
 })
 
 const fileList = hook?.fileList ?? ref<UploadFile[]>([])
-const previewIndex = hook?.previewIndex ?? ref(0)
-const showPreview = hook?.showPreview ?? ref(false)
 const submitting = hook?.submitting ?? ref(false)
 
 const uploaderFiles = computed(() => fileList.value.map(item => ({
@@ -173,8 +172,6 @@ function onUploaderDelete(_item: unknown, detail: { index: number }) {
 }
 
 function onUploaderPreview(_item: unknown, detail: { index: number }) {
-  previewIndex.value = detail.index
-  showPreview.value = true
   const urls = fileList.value.map(item => item.url).filter((u): u is string => !!u)
   if (urls.length) showImagePreview(urls, detail.index)
 }
@@ -184,10 +181,6 @@ const clearFiles = hook?.clearFiles ?? (() => {
     if (item.url) URL.revokeObjectURL(item.url)
   })
   fileList.value = []
-})
-
-const closePreview = hook?.closePreview ?? (() => {
-  showPreview.value = false
 })
 
 const resetForm = hook?.resetForm ?? (() => {

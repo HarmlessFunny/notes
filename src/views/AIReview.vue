@@ -87,6 +87,7 @@ defineOptions({ name: 'AIReview' })
 import { ref, computed, watch, nextTick, onMounted, onUnmounted, onActivated } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { showImagePreview } from 'vant'
+import 'vant/es/image-preview/style'
 import { toast } from '@/utils/feedback'
 import SessionList from '@/components/SessionList.vue'
 import ChatMessageItem from '@/components/chat/ChatMessageItem.vue'

@@ -45,6 +45,7 @@ defineOptions({ name: 'NoteDetail' })
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { showImagePreview } from 'vant'
+import 'vant/es/image-preview/style'
 import NoteForm from '@/components/NoteForm.vue'
 import MarkdownRenderer from '@/components/MarkdownRenderer.vue'
 import { useNoteDetail } from '@/hooks/useNoteDetail'

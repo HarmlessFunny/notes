@@ -3,7 +3,11 @@
         <van-cell-group inset>
             <van-cell :title="$t('settings.language')" :value="localeLabel" is-link @click="openPicker('locale')" />
             <van-cell :title="$t('settings.colorMode')" :value="themeLabel" is-link @click="openPicker('theme')" />
-            <van-cell :title="checkingUpdate ? $t('update.checking') : $t('update.check')" is-link :loading="checkingUpdate" @click="handleCheckUpdate" />
+            <van-cell :title="checkingUpdate ? $t('update.checking') : $t('update.check')" is-link @click="handleCheckUpdate">
+                <template v-if="checkingUpdate" #right-icon>
+                    <van-loading size="16" />
+                </template>
+            </van-cell>
         </van-cell-group>
         <div class="current-version">{{ $t('update.currentVersion', { version: currentVersion }) }}</div>
 

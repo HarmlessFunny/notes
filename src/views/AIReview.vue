@@ -280,7 +280,7 @@ watch(chatMessages, () => {
     height: 100%;
     display: flex;
     flex-direction: column;
-    font-family: var(--van-base-font);
+    font-family: var(--app-font);
     overflow: hidden;
     min-height: 0;
 }
@@ -292,11 +292,11 @@ watch(chatMessages, () => {
 }
 
 .session-sidebar {
-    width: 240px;
+    width: 250px;
     flex-shrink: 0;
-    background: var(--van-background-2);
-    border-right: 1px solid var(--van-border-color);
-    transition: width 0.2s ease;
+    background: var(--app-surface);
+    border-right: 1px solid var(--app-border);
+    transition: width 0.22s var(--app-ease);
     overflow: hidden;
 }
 
@@ -323,13 +323,14 @@ watch(chatMessages, () => {
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    color: var(--van-text-color-3);
+    color: var(--app-text-3);
     border-radius: 6px 0 0 6px;
+    transition: color 0.15s, background-color 0.15s;
 }
 
 .sidebar-collapse-btn:hover {
-    color: var(--van-primary-color);
-    background: var(--van-active-color);
+    color: var(--app-primary);
+    background: var(--app-surface-2);
 }
 
 .sidebar-expand {
@@ -339,12 +340,13 @@ watch(chatMessages, () => {
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    color: var(--van-text-color-3);
+    color: var(--app-text-3);
+    transition: color 0.15s, background-color 0.15s;
 }
 
 .sidebar-expand:hover {
-    color: var(--van-primary-color);
-    background: var(--van-active-color);
+    color: var(--app-primary);
+    background: var(--app-surface-2);
 }
 
 .chat-main {
@@ -359,19 +361,20 @@ watch(chatMessages, () => {
     display: flex;
     align-items: center;
     gap: 8px;
-    height: 44px;
+    height: 48px;
     padding: 0 12px;
     box-sizing: border-box;
-    border-bottom: 1px solid var(--van-border-color);
-    background: var(--van-background-2);
+    border-bottom: 0;
+    background: transparent;
     flex-shrink: 0;
 }
 
 .current-session-title {
-    font-size: 14px;
-    font-weight: 600;
+    font-size: 15px;
+    font-weight: 650;
     line-height: 1;
-    color: var(--van-text-color);
+    letter-spacing: -0.01em;
+    color: var(--app-text);
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -380,7 +383,13 @@ watch(chatMessages, () => {
 }
 
 .header-btn {
-    height: 30px;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: var(--app-radius-pill);
+    background: var(--app-surface);
+    border-color: var(--app-border);
+    color: var(--app-text-2);
+    box-shadow: var(--app-shadow-sm);
     flex-shrink: 0;
 }
 
@@ -390,38 +399,47 @@ watch(chatMessages, () => {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 12px;
-    color: var(--van-text-color-3);
+    gap: 10px;
+    padding: 32px;
+    text-align: center;
+    color: var(--app-text-3);
 }
 
 .unconfigured-hint h3 {
     margin: 0;
     font-size: 18px;
-    font-weight: 500;
+    font-weight: 650;
+    color: var(--app-text);
 }
 
 .unconfigured-hint p {
     margin: 0;
     font-size: 14px;
+    line-height: 1.6;
+    color: var(--app-text-2);
     display: flex;
     align-items: center;
     gap: 4px;
 }
 
+.unconfigured-hint p .van-icon {
+    color: var(--app-primary);
+}
+
 .message-list {
     flex: 1;
     overflow-y: auto;
-    padding: 16px;
+    padding: 18px 14px 10px;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 18px;
 }
 
 .input-area {
-    padding: 10px 14px;
+    padding: 10px 12px 12px;
     flex-shrink: 0;
-    background: var(--van-background-2);
-    border-top: 1px solid var(--van-border-color);
+    background: var(--app-bg);
+    border-top: 0;
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -441,11 +459,11 @@ watch(chatMessages, () => {
 
 .image-preview-item {
     position: relative;
-    width: 56px;
-    height: 56px;
-    border-radius: 6px;
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
     overflow: hidden;
-    border: 1px solid var(--van-border-color);
+    border: 1px solid var(--app-border);
     flex-shrink: 0;
 }
 
@@ -456,35 +474,66 @@ watch(chatMessages, () => {
 
 .remove-image-btn {
     position: absolute;
-    top: 2px;
-    right: 2px;
-    font-size: 14px;
+    top: 3px;
+    right: 3px;
+    font-size: 11px;
     color: white;
-    background: rgba(0, 0, 0, 0.5);
+    background: rgba(0, 0, 0, 0.55);
     border-radius: 50%;
-    padding: 2px;
+    padding: 3px;
     cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
 }
 
 .message-input {
     flex: 1;
     padding: 0;
-    background: var(--van-background);
-    border-radius: 8px;
+    background: var(--app-surface);
+    border: 1px solid var(--app-border);
+    border-radius: 20px;
+    box-shadow: var(--app-shadow-sm);
 }
 
 .message-input :deep(.van-field__body) {
-    padding: 8px 10px;
+    padding: 9px 14px;
+}
+
+.message-input :deep(.van-field__control) {
+    font-size: 15px;
+    line-height: 1.5;
 }
 
 .send-btn {
     flex-shrink: 0;
-    height: 36px;
+    height: 40px;
+    min-width: 64px;
+    padding: 0 16px;
+    border-radius: 20px;
+    font-weight: 600;
 }
 
 .stop-btn {
     flex-shrink: 0;
-    height: 36px;
+    height: 40px;
+    width: 40px;
+    padding: 0;
+    border-radius: 50%;
+    background: var(--app-surface);
+    border-color: var(--app-border);
+    color: var(--app-text-2);
+    box-shadow: var(--app-shadow-sm);
+}
+
+.input-row :deep(.van-button--default) {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border-radius: 50%;
+    background: var(--app-surface);
+    border-color: var(--app-border);
+    color: var(--app-text-2);
+    box-shadow: var(--app-shadow-sm);
 }
 
 .hidden-input {
@@ -495,25 +544,27 @@ watch(chatMessages, () => {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 14px 16px;
+    padding: 16px;
     font-size: 15px;
-    font-weight: 600;
-    color: var(--van-text-color);
-    border-bottom: 1px solid var(--van-border-color);
+    font-weight: 650;
+    color: var(--app-text);
+    border-bottom: 1px solid var(--app-border);
+    background: var(--app-surface);
 }
 
 @media (max-width: 480px) {
     .message-list {
-        padding: 12px;
-        gap: 12px;
+        padding: 14px 12px 8px;
+        gap: 16px;
     }
 
     .input-area {
-        padding: 8px 10px;
+        padding: 8px 10px 10px;
     }
 
     .send-btn {
         font-size: 13px;
+        padding: 0 12px;
     }
 }
 </style>

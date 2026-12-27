@@ -102,14 +102,23 @@ async function remove(s: AiSession) {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 12px 12px 8px;
+    padding: 14px 12px 10px;
     flex-shrink: 0;
 }
 
 .session-header-label {
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 600;
-    color: var(--van-text-color-2);
+    letter-spacing: 0.06em;
+    color: var(--app-text-3);
+}
+
+.session-header :deep(.van-button) {
+    height: 30px;
+    padding: 0 12px;
+    border-radius: var(--app-radius-pill);
+    font-size: 12px;
+    font-weight: 600;
 }
 
 .session-list {
@@ -118,22 +127,22 @@ async function remove(s: AiSession) {
     padding: 0 8px 12px;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 2px;
     min-height: 0;
 }
 
 .session-item {
     display: flex;
     align-items: center;
-    padding: 0 8px;
-    height: 38px;
-    border-radius: 8px;
+    padding: 0 10px;
+    height: 40px;
+    border-radius: 10px;
     cursor: pointer;
-    transition: background-color 0.15s;
+    transition: background-color 0.15s var(--app-ease);
 }
 
 .session-item:hover {
-    background-color: var(--van-active-color);
+    background-color: var(--app-surface-2);
 }
 
 .session-item.active {
@@ -148,7 +157,8 @@ async function remove(s: AiSession) {
 .session-title {
     flex: 1;
     font-size: 14px;
-    color: var(--van-text-color);
+    line-height: 1.4;
+    color: var(--app-text);
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -170,33 +180,35 @@ async function remove(s: AiSession) {
 }
 
 .session-icon {
-    font-size: 17px;
-    color: var(--van-text-color-3);
+    font-size: 16px;
+    color: var(--app-text-3);
     cursor: pointer;
-    padding: 2px;
-    border-radius: 4px;
+    padding: 4px;
+    border-radius: 6px;
+    transition: color 0.15s, background-color 0.15s;
 }
 
 .session-icon:hover {
-    color: var(--van-primary-color);
-    background-color: var(--van-active-color);
+    color: var(--app-primary);
+    background-color: var(--app-surface-2);
 }
 
 .session-icon.danger:hover {
-    color: var(--van-danger-color);
+    color: var(--app-danger);
 }
 
 .rename-input {
     flex: 1;
     min-width: 0;
-    height: 28px;
-    padding: 0 6px;
-    border: 1px solid var(--van-primary-color);
-    border-radius: 4px;
-    background: var(--van-background-2);
-    color: var(--van-text-color);
-    font-size: 13px;
+    height: 30px;
+    padding: 0 8px;
+    border: 1px solid var(--app-primary);
+    border-radius: 8px;
+    background: var(--app-surface);
+    color: var(--app-text);
+    font-size: 14px;
     outline: none;
+    box-shadow: 0 0 0 3px var(--app-primary-soft);
 }
 
 @media (pointer: coarse) {

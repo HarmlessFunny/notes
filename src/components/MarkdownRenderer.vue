@@ -240,6 +240,67 @@ onUnmounted(() => {
     box-sizing: border-box;
     padding: 0;
     background-color: transparent;
+    font-family: var(--app-font);
+    color: var(--app-text);
+    font-size: 15.5px;
+    line-height: 1.75;
+}
+
+.markdown-body img {
+    max-width: 100%;
+    border-radius: 10px;
+}
+
+.markdown-body a {
+    color: var(--app-primary);
+}
+
+.markdown-body pre {
+    border-radius: 12px;
+    background-color: var(--app-surface-2);
+    color: var(--app-text);
+}
+
+.markdown-body code {
+    padding: 0.15em 0.4em;
+    border-radius: 6px;
+    background-color: var(--app-surface-2);
+    font-family: var(--app-font-mono);
+}
+
+.markdown-body pre code {
+    padding: 0;
+    border-radius: 0;
+    background-color: transparent;
+}
+
+.markdown-body blockquote {
+    padding-left: 12px;
+    border-left: 3px solid var(--app-border-strong);
+    color: var(--app-text-2);
+}
+
+.markdown-body table th,
+.markdown-body table td {
+    border-color: var(--app-border);
+}
+
+.markdown-body table tr {
+    border-color: var(--app-border);
+    background-color: var(--app-surface);
+}
+
+.markdown-body table tr:nth-child(2n) {
+    background-color: var(--app-surface-2);
+}
+
+.markdown-body hr {
+    background-color: var(--app-border);
+}
+
+.markdown-body h1,
+.markdown-body h2 {
+    border-bottom-color: var(--app-border);
 }
 
 /* 超宽块级公式原地横向滚动，避免撑破容器产生整页横向滚动条 */

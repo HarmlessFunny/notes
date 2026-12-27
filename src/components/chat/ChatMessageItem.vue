@@ -105,37 +105,75 @@ async function copyMessage() {
     align-items: flex-end;
 }
 
-.message-item.user .message-text {
-    background: var(--van-primary-color);
-    color: white;
-    border-radius: 12px 12px 0 12px;
-}
-
-.message-item:not(.user) .message-text {
-    color: var(--van-text-color);
-    background: var(--van-active-color);
-}
-
 .message-content {
     display: flex;
     flex-direction: column;
     gap: 4px;
-    max-width: 75%;
+    max-width: 86%;
+    min-width: 0;
 }
 
 .message-text {
     padding: 10px 14px;
-    border-radius: 12px 12px 12px 0;
-    line-height: 1.6;
+    border-radius: 18px 18px 18px 6px;
+    font-size: 15px;
+    line-height: 1.7;
     word-break: break-word;
+}
+
+.message-item.user .message-text {
+    background: var(--app-primary-soft-strong);
+    color: var(--app-text);
+    border-radius: 18px 18px 6px 18px;
+}
+
+.message-item:not(.user) .message-text {
+    background: var(--app-surface);
+    border: 1px solid var(--app-border);
+    color: var(--app-text);
+    box-shadow: var(--app-shadow-sm);
+}
+
+/* Markdown 在气泡内的排版收紧 */
+.message-text :deep(p) {
+    margin: 0 0 10px;
+}
+
+.message-text :deep(p:last-child),
+.message-text :deep(ul:last-child),
+.message-text :deep(ol:last-child),
+.message-text :deep(pre:last-child),
+.message-text :deep(blockquote:last-child) {
+    margin-bottom: 0;
+}
+
+.message-text :deep(ul),
+.message-text :deep(ol) {
+    margin: 4px 0 10px;
+    padding-left: 1.4em;
+}
+
+.message-text :deep(pre) {
+    margin: 8px 0;
+    border-radius: 10px;
+}
+
+.message-text :deep(table) {
+    display: block;
+    overflow-x: auto;
 }
 
 .message-actions {
     display: flex;
     justify-content: flex-end;
-    padding-top: 2px;
+    gap: 2px;
+    padding-top: 0;
     opacity: 0;
     transition: opacity 0.2s;
+}
+
+.message-item:not(.user) .message-actions {
+    justify-content: flex-start;
 }
 
 .message-content:hover .message-actions {
@@ -143,43 +181,54 @@ async function copyMessage() {
 }
 
 .action-btn {
-    font-size: 15px;
-    color: var(--van-text-color-3);
+    font-size: 16px;
+    color: var(--app-text-3);
     cursor: pointer;
-    padding: 2px 4px;
+    padding: 4px 6px;
+    border-radius: 8px;
+    transition: color 0.15s, background-color 0.15s;
 }
 
 .action-btn:hover {
-    color: var(--van-primary-color);
+    color: var(--app-primary);
+    background: var(--app-surface-2);
 }
 
 .action-btn.delete-btn:hover {
-    color: var(--van-danger-color);
+    color: var(--app-danger);
 }
 
 .message-text :deep(img) {
-    max-height: 300px;
+    max-height: 280px;
     width: auto;
     object-fit: contain;
+    border-radius: 10px;
 }
 
 .chat-image {
-    max-width: 300px;
-    max-height: 300px;
-    border-radius: 8px;
-    margin-top: 4px;
+    max-width: 240px;
+    max-height: 240px;
+    border-radius: 14px;
+    margin-top: 6px;
     cursor: zoom-in;
     overflow: hidden;
+    border: 1px solid var(--app-border);
+}
+
+@media (pointer: coarse) {
+    .message-actions {
+        opacity: 0.85;
+    }
 }
 
 @media (max-width: 480px) {
     .message-text {
-        padding: 8px 12px;
-        font-size: 14px;
+        padding: 9px 12px;
+        font-size: 15px;
     }
 
     .message-content {
-        max-width: 90%;
+        max-width: 92%;
     }
 
     .message-actions {

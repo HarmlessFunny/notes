@@ -3,19 +3,22 @@
         <template v-if="!showEditForm">
             <div class="header-section">
                 <div class="title-row">
-                    <van-button size="small" plain type="primary" icon="arrow-left" class="back-button" @click="router.back()">
-                        {{ $t('common.back') }}
-                    </van-button>
-                    <div class="breadcrumb">{{ note.subject }} / {{ note.title }}</div>
+                    <van-button class="back-btn" icon="arrow-left" plain round size="small"
+                        :aria-label="$t('common.back')" @click="router.back()" />
+                    <div class="title-block">
+                        <div class="breadcrumb">{{ note.subject }}</div>
+                        <h1 class="note-title">{{ note.title }}</h1>
+                    </div>
                 </div>
                 <div class="buttons">
-                    <van-button size="small" type="warning" icon="down" :loading="exportLoading" :disabled="exportLoading" @click="handleExportZip">
+                    <van-button size="small" plain icon="down" class="action-btn" :loading="exportLoading"
+                        :disabled="exportLoading" @click="handleExportZip">
                         {{ $t('notes.view.exportNote') }}
                     </van-button>
-                    <van-button size="small" type="primary" icon="edit" @click="showEditForm = true">
+                    <van-button size="small" type="primary" icon="edit" class="action-btn" @click="showEditForm = true">
                         {{ $t('notes.view.editNote') }}
                     </van-button>
-                    <van-button size="small" type="danger" icon="delete-o" @click="deleteCurrentNote">
+                    <van-button size="small" plain icon="delete-o" class="action-btn danger" @click="deleteCurrentNote">
                         {{ $t('notes.view.deleteNote') }}
                     </van-button>
                 </div>
@@ -114,32 +117,59 @@ async function handleExportZip() {
 
 <style scoped>
 .container {
-    padding: 20px 14px;
-    font-family: var(--van-base-font);
-    line-height: 1.8;
-    color: var(--van-text-color);
+    padding: 12px 14px 28px;
+    font-family: var(--app-font);
+    line-height: 1.75;
+    color: var(--app-text);
 }
 
 .header-section {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    margin-bottom: 20px;
+    gap: 14px;
+    margin-bottom: 16px;
 }
 
 .title-row {
     display: flex;
-    align-items: center;
-    padding-bottom: 12px;
-    border-bottom: 2px solid var(--van-primary-color);
-    gap: 12px;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 4px 0 0;
+}
+
+.back-btn {
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border-radius: 50%;
+    background: var(--app-surface);
+    border-color: var(--app-border);
+    color: var(--app-text);
+    box-shadow: var(--app-shadow-sm);
+}
+
+.title-block {
+    flex: 1;
+    min-width: 0;
 }
 
 .breadcrumb {
-    font-size: 1.3rem;
+    margin-bottom: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--app-primary);
+}
+
+.note-title {
+    margin: 0;
+    font-size: 23px;
+    line-height: 1.3;
     font-weight: 700;
-    color: var(--van-text-color);
-    word-break: break-all;
+    letter-spacing: -0.02em;
+    color: var(--app-text);
+    word-break: break-word;
 }
 
 .buttons {
@@ -148,35 +178,47 @@ async function handleExportZip() {
     gap: 8px;
 }
 
-.buttons :deep(.van-button) {
+.action-btn {
     flex: 1;
-    min-width: 100px;
+    min-width: 96px;
+    height: 38px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.action-btn.danger {
+    color: var(--app-danger);
+    background: transparent;
+    border-color: transparent;
 }
 
 .page-content {
-    font-size: 1.05rem;
-    color: var(--van-text-color);
-    margin-bottom: 30px;
-    padding: 16px;
-    background-color: var(--van-background-2);
-    border: 1px solid var(--van-border-color);
-    border-radius: 8px;
+    font-size: 16px;
+    line-height: 1.8;
+    color: var(--app-text);
+    margin-bottom: 18px;
+    padding: 18px 16px;
+    background-color: var(--app-surface);
+    border: 1px solid var(--app-border);
+    border-radius: var(--app-radius-lg);
+    box-shadow: var(--app-shadow-sm);
     word-break: break-word;
 }
 
 .image-container {
     position: relative;
-    margin-top: 24px;
-    min-height: 100px;
+    margin-top: 18px;
+    min-height: 80px;
 }
 
 .image-item {
     overflow: hidden;
-    border-radius: 8px;
+    border-radius: 16px;
     cursor: zoom-in;
-    transition: all 0.3s ease;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-    background-color: var(--van-background-3);
+    transition: box-shadow 0.25s var(--app-ease);
+    box-shadow: var(--app-shadow-sm);
+    background-color: var(--app-surface-2);
 }
 
 .image-item :deep(.van-image) {
@@ -193,21 +235,21 @@ async function handleExportZip() {
 
 @media (max-width: 480px) {
     .container {
-        padding: 12px 10px;
+        padding: 10px 12px 24px;
     }
 
-    .breadcrumb {
-        font-size: 1.1rem;
+    .note-title {
+        font-size: 21px;
     }
 
     .page-content {
-        font-size: 0.95rem;
+        font-size: 15.5px;
         padding: 14px;
+        border-radius: 16px;
     }
 
-    .buttons :deep(.van-button) {
-        font-size: 12px;
-        min-width: 90px;
+    .action-btn {
+        min-width: 84px;
     }
 }
 </style>

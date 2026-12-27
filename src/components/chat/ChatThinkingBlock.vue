@@ -30,23 +30,25 @@ const isExpanded = computed(() => expanded.value || (props.autoExpand && !!props
 
 <style scoped>
 .thinking-block {
-    background: var(--van-active-color);
-    border-radius: 8px;
-    padding: 4px 8px;
+    background: var(--app-surface-2);
+    border: 1px solid var(--app-border);
+    border-radius: 12px;
+    padding: 6px 10px;
     font-size: 13px;
 }
 
 .thinking-header {
     display: flex;
     align-items: center;
-    gap: 4px;
-    color: var(--van-text-color-2);
+    gap: 6px;
+    color: var(--app-text-2);
+    font-weight: 500;
     cursor: pointer;
     user-select: none;
 }
 
 .thinking-header:hover {
-    color: var(--van-primary-color);
+    color: var(--app-primary);
 }
 
 .thinking-toggle-icon {
@@ -54,14 +56,13 @@ const isExpanded = computed(() => expanded.value || (props.autoExpand && !!props
 }
 
 .thinking-body {
-    color: var(--van-text-color-2);
-    font-style: italic;
+    color: var(--app-text-2);
     white-space: pre-wrap;
     word-break: break-word;
-    max-height: 200px;
+    max-height: 220px;
     overflow-y: auto;
-    padding: 4px 0 2px;
+    padding: 6px 0 2px;
     font-size: 13px;
-    line-height: 1.6;
+    line-height: 1.7;
 }
 </style>

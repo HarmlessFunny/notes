@@ -4,7 +4,7 @@
       <h3 class="update-title">{{ $t('update.found') }}</h3>
       <p class="update-tip">{{ $t('update.body', { version: info?.latestVersion }) }}</p>
       <div class="update-actions">
-        <van-button block @click="visible = false">{{ $t(cancelText) }}</van-button>
+        <van-button block class="cancel-btn" @click="visible = false">{{ $t(cancelText) }}</van-button>
         <van-button block plain type="primary" @click="openMirror">{{ $t('update.mirror') }}</van-button>
         <van-button block type="primary" @click="openDownload">{{ $t('update.download') }}</van-button>
       </div>
@@ -48,31 +48,49 @@ function openMirror() {
 
 <style scoped>
 .update-popup {
-  width: min(420px, 90vw);
+  width: min(360px, 88vw);
+  border-radius: var(--app-radius-xl);
+  overflow: hidden;
+  background: var(--app-surface);
 }
 
 .update-content {
-  padding: 24px 20px 20px;
+  padding: 26px 22px 22px;
 }
 
 .update-title {
-  margin: 0 0 12px;
+  margin: 0 0 10px;
   font-size: 18px;
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   text-align: center;
-  color: var(--van-text-color);
+  color: var(--app-text);
 }
 
 .update-tip {
-  margin: 0 0 20px;
+  margin: 0 0 22px;
   font-size: 14px;
-  line-height: 1.6;
-  color: var(--van-text-color-2);
+  line-height: 1.7;
+  text-align: center;
+  color: var(--app-text-2);
 }
 
 .update-actions {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.update-actions :deep(.van-button) {
+  height: 46px;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.update-actions :deep(.cancel-btn) {
+  background: transparent;
+  border-color: transparent;
+  color: var(--app-text-3);
 }
 </style>

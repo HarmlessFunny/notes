@@ -55,7 +55,7 @@
 
             <div class="block-field">
                 <div class="block-label">{{ $t('settings.api.systemPrompt') }}</div>
-                <van-field v-model="form.systemPrompt" type="textarea"
+                <van-field v-model="form.systemPrompt" type="textarea" class="prompt-field"
                     :autosize="{ minHeight: 100, maxHeight: 300 }"
                     :placeholder="t('settings.api.defaultPrompt')" />
                 <div class="prompt-hint">
@@ -197,45 +197,79 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .settings-ai {
-    padding: 4px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
 }
 
 .ai-fields {
-    background: transparent;
-}
-
-.ai-fields :deep(.van-cell-group) {
-    background: transparent;
+    margin: 0;
+    padding: 0;
+    background: var(--app-surface);
+    border: 1px solid var(--app-border);
+    border-radius: var(--app-radius-lg);
+    box-shadow: var(--app-shadow-sm);
+    overflow: visible;
 }
 
 .ai-fields :deep(.van-cell) {
-    background: var(--van-background);
+    padding: 12px 16px;
+    background: transparent;
+}
+
+.ai-fields :deep(.van-cell::after) {
+    display: none;
+}
+
+.ai-fields > :not(:first-child) {
+    border-top: 1px solid var(--app-border);
 }
 
 .block-field {
     position: relative;
-    padding: 10px 16px;
-    background: var(--van-background);
+    padding: 12px 16px;
+    background: transparent;
+}
+
+.block-field :deep(.van-field) {
+    padding: 2px 0;
+    background: transparent;
+}
+
+.block-field :deep(.van-field::after) {
+    display: none;
 }
 
 .block-label {
     margin-bottom: 6px;
     font-size: 13px;
-    color: var(--van-text-color-2);
+    font-weight: 600;
+    color: var(--app-text-2);
+}
+
+.prompt-field :deep(.van-field__body) {
+    padding: 10px 12px;
+    background: var(--app-surface-2);
+    border-radius: var(--app-radius-md);
+}
+
+.prompt-field :deep(.van-field__control) {
+    line-height: 1.7;
 }
 
 .suggestion-list {
     position: absolute;
-    z-index: 20;
+    z-index: 30;
     left: 16px;
     right: 16px;
-    top: 100%;
+    top: calc(100% - 2px);
     max-height: 200px;
     overflow-y: auto;
-    background: var(--van-background-2);
-    border: 1px solid var(--van-border-color);
-    border-radius: 6px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    padding: 4px;
+    background: var(--app-surface);
+    border: 1px solid var(--app-border);
+    border-radius: var(--app-radius-md);
+    box-shadow: var(--app-shadow-md);
 }
 
 .suggestion-item {
@@ -243,26 +277,29 @@ onBeforeUnmount(() => {
     justify-content: space-between;
     align-items: center;
     gap: 12px;
-    padding: 10px 12px;
+    padding: 9px 10px;
+    border-radius: 8px;
     font-size: 13px;
+    color: var(--app-text);
     cursor: pointer;
 }
 
 .suggestion-item:active {
-    background: var(--van-active-color);
+    background: var(--app-surface-2);
 }
 
 .reasoning-row {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 12px 16px;
-    background: var(--van-background);
+    padding: 14px 16px;
+    background: transparent;
 }
 
 .reasoning-title {
     font-size: 14px;
-    color: var(--van-text-color);
+    font-weight: 500;
+    color: var(--app-text);
     flex-shrink: 0;
 }
 
@@ -272,7 +309,8 @@ onBeforeUnmount(() => {
 
 .reasoning-label {
     font-size: 13px;
-    color: var(--van-primary-color);
+    font-weight: 600;
+    color: var(--app-primary);
     white-space: nowrap;
     min-width: 56px;
     text-align: right;
@@ -284,7 +322,7 @@ onBeforeUnmount(() => {
 
 .base-url-value {
     font-size: 12px;
-    color: var(--van-text-color-2);
+    color: var(--app-text-3);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -294,8 +332,27 @@ onBeforeUnmount(() => {
 
 .prompt-hint {
     font-size: 12px;
-    color: var(--van-text-color-2);
+    color: var(--app-text-3);
     line-height: 1.5;
-    margin-top: 4px;
+    margin-top: 6px;
+}
+
+@media (max-width: 480px) {
+    .block-field {
+        padding: 11px 14px;
+    }
+
+    .ai-fields :deep(.van-cell) {
+        padding: 11px 14px;
+    }
+
+    .suggestion-list {
+        left: 14px;
+        right: 14px;
+    }
+
+    .reasoning-row {
+        padding: 12px 14px;
+    }
 }
 </style>

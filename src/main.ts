@@ -1,3 +1,4 @@
+import '@/styles/theme.css'
 import { createApp } from 'vue'
 import App from './App.vue'
 import router from './router'
@@ -35,52 +36,3 @@ app.use(i18n)
 app.use(router)
 app.use(pinia)
 app.mount('#app')
-
-// 全局样式
-const style = document.createElement('style')
-style.textContent = `
-  :root {
-    --app-primary-soft: rgba(25, 137, 250, 0.08);
-    --app-danger-soft: rgba(238, 10, 36, 0.08);
-    --app-danger-border: rgba(238, 10, 36, 0.25);
-  }
-  .van-theme-dark {
-    --app-primary-soft: rgba(25, 137, 250, 0.16);
-    --app-danger-soft: rgba(238, 10, 36, 0.18);
-    --app-danger-border: rgba(238, 10, 36, 0.4);
-  }
-  *, *::before, *::after {
-    box-sizing: border-box;
-  }
-  html {
-    background-color: var(--van-background);
-  }
-  body {
-    margin: 0;
-    overflow-x: hidden;
-    -webkit-overflow-scrolling: touch;
-    background-color: var(--van-background);
-    color: var(--van-text-color);
-    font-family: var(--van-base-font);
-  }
-
-  /* 切换主题时临时禁用过渡，防止内置 transition 产生动画（排除 switch，保持按钮手感） */
-  .no-transition, .no-transition *:not(.van-switch):not(.van-switch *) {
-    transition-duration: 0s !important;
-  }
-
-  .van-theme-dark .markdown-body {
-    color-scheme: dark;
-    --color-canvas-default: transparent;
-  }
-  .van-theme-dark img {
-    opacity: 0.85;
-  }
-  .van-theme-dark img:hover {
-    opacity: 1;
-  }
-  .van-theme-dark .van-image-preview__image {
-    opacity: 1;
-  }
-`
-document.head.appendChild(style)

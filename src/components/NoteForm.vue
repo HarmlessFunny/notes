@@ -6,8 +6,8 @@
       <van-field
         v-model="formData.title"
         :label="$t('notes.form.titleLabel')"
+        label-align="top"
         :placeholder="$t('notes.form.titlePlaceholder')"
-        label-width="4.5em"
         required
         clearable
       />
@@ -16,8 +16,8 @@
         <van-field
           v-model="formData.subject"
           :label="$t('notes.form.subjectLabel')"
+          label-align="top"
           :placeholder="$t('notes.form.subjectPlaceholder')"
-          label-width="4.5em"
           required
           clearable
           @focus="subjectFocused = true"
@@ -42,8 +42,8 @@
             show-word-limit
             class="editor-input"
           />
-          <div class="preview-area">
-            <MarkdownRenderer v-if="formData.content" :content="formData.content" />
+          <div v-if="formData.content" class="preview-area">
+            <MarkdownRenderer :content="formData.content" />
           </div>
         </div>
       </div>
@@ -226,28 +226,59 @@ defineExpose({ resetForm, clearFiles })
 
 <style scoped>
 .form-card {
-  background: var(--van-background-2);
-  border-radius: 8px;
-  padding: 16px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 6px 0 28px;
+  background: transparent;
+  border-radius: 0;
 }
 
 .form-header {
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--van-text-color);
-  padding: 0 16px 12px;
+  padding: 2px 4px 0;
+  font-size: 22px;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--app-text);
 }
 
 .form-fields {
-  background: transparent;
-}
-
-.form-fields :deep(.van-cell-group) {
-  background: transparent;
+  margin: 0;
+  padding: 0;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-lg);
+  box-shadow: var(--app-shadow-sm);
+  overflow: visible;
 }
 
 .form-fields :deep(.van-cell) {
-  background: var(--van-background);
+  background: transparent;
+  padding: 14px 16px;
+}
+
+.form-fields :deep(.van-cell::after) {
+  right: 16px;
+  left: 16px;
+  border-color: var(--app-border);
+}
+
+.form-fields :deep(.van-field__label--top) {
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--app-text-2);
+}
+
+.form-fields :deep(.van-field__control) {
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--app-text);
+}
+
+.form-fields :deep(.van-field__control::placeholder) {
+  color: var(--app-text-3);
 }
 
 .subject-field,
@@ -257,37 +288,42 @@ defineExpose({ resetForm, clearFiles })
 
 .suggestion-list {
   position: absolute;
-  z-index: 20;
+  z-index: 30;
   left: 16px;
   right: 16px;
-  top: 100%;
-  max-height: 180px;
+  top: calc(100% - 6px);
+  max-height: 200px;
   overflow-y: auto;
-  background: var(--van-background-2);
-  border: 1px solid var(--van-border-color);
-  border-radius: 6px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  padding: 4px;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-md);
+  box-shadow: var(--app-shadow-md);
 }
 
 .suggestion-item {
-  padding: 10px 12px;
+  padding: 9px 10px;
+  border-radius: 8px;
   font-size: 14px;
+  color: var(--app-text);
   cursor: pointer;
+  transition: background-color 0.15s var(--app-ease);
 }
 
 .suggestion-item:active {
-  background: var(--van-active-color);
+  background: var(--app-surface-2);
 }
 
 .block-field {
-  padding: 12px 16px;
-  background: var(--van-background);
+  padding: 14px 16px;
+  background: transparent;
 }
 
 .block-label {
   margin-bottom: 8px;
-  font-size: 14px;
-  color: var(--van-text-color);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--app-text-2);
 }
 
 .editor-body.split {
@@ -300,33 +336,72 @@ defineExpose({ resetForm, clearFiles })
 .editor-body.split .editor-input {
   width: calc(50% - 6px);
   min-width: 0;
-  background: var(--van-background-2);
-  border-radius: 6px;
+  padding: 4px 10px 2px;
+  background: var(--app-surface-2);
+  border-radius: var(--app-radius-md);
+}
+
+.editor-input :deep(.van-field__control) {
+  line-height: 1.75;
+}
+
+.editor-input :deep(.van-field__word-limit) {
+  margin-top: 2px;
+  color: var(--app-text-3);
+  font-size: 11px;
 }
 
 .editor-body.split .preview-area {
   width: calc(50% - 6px);
   min-width: 0;
+  max-height: 460px;
+  padding: 14px;
+  overflow-y: auto;
+  background: var(--app-surface-2);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-md);
 }
 
 .preview-area {
-  padding: 12px;
-  border: 1px solid var(--van-border-color);
-  border-radius: 6px;
-  overflow-y: auto;
-  max-height: 600px;
-  background: var(--van-background-2);
+  padding: 14px;
 }
 
 .preview-area :deep(.markdown-body) {
   background-color: transparent !important;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.block-field :deep(.van-uploader__upload) {
+  margin: 0 8px 8px 0;
+  background: var(--app-surface-2);
+  border: 1px dashed var(--app-border-strong);
+  border-radius: var(--app-radius-md);
+}
+
+.block-field :deep(.van-uploader__preview-image) {
+  overflow: hidden;
+  border-radius: var(--app-radius-md);
 }
 
 .form-actions {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 16px;
+  padding: 2px 0 0;
+}
+
+.form-actions :deep(.van-button) {
+  height: 46px;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.form-actions :deep(.van-button--default) {
+  background: transparent;
+  border-color: transparent;
+  color: var(--app-text-2);
 }
 
 @media (max-width: 768px) {
@@ -340,13 +415,26 @@ defineExpose({ resetForm, clearFiles })
   }
 
   .editor-body.split .preview-area {
-    max-height: 400px;
+    max-height: 320px;
   }
 }
 
 @media (max-width: 480px) {
   .form-header {
-    font-size: 17px;
+    font-size: 20px;
+  }
+
+  .form-fields :deep(.van-cell) {
+    padding: 13px 14px;
+  }
+
+  .block-field {
+    padding: 13px 14px;
+  }
+
+  .suggestion-list {
+    left: 14px;
+    right: 14px;
   }
 }
 </style>

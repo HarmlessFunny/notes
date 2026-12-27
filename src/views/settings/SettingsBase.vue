@@ -1,6 +1,6 @@
 <template>
     <div class="settings-base">
-        <van-cell-group inset>
+        <van-cell-group inset class="settings-group">
             <van-cell :title="$t('settings.language')" :value="localeLabel" is-link @click="openPicker('locale')" />
             <van-cell :title="$t('settings.colorMode')" :value="themeLabel" is-link @click="openPicker('theme')" />
             <van-cell :title="checkingUpdate ? $t('update.checking') : $t('update.check')" is-link @click="handleCheckUpdate">
@@ -90,13 +90,44 @@ async function handleCheckUpdate() {
 
 <style scoped>
 .settings-base {
-    padding: 12px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.settings-group {
+    margin: 0;
+    background: var(--app-surface);
+    border: 1px solid var(--app-border);
+    border-radius: var(--app-radius-lg);
+    box-shadow: var(--app-shadow-sm);
+    overflow: hidden;
+}
+
+.settings-group :deep(.van-cell) {
+    padding: 15px 16px;
+    background: transparent;
+}
+
+.settings-group :deep(.van-cell::after) {
+    right: 16px;
+    left: 16px;
+    border-color: var(--app-border);
+}
+
+.settings-group :deep(.van-cell__right-icon) {
+    color: var(--app-text-3);
+}
+
+.settings-group :deep(.van-loading) {
+    color: var(--app-text-3);
 }
 
 .current-version {
-    font-size: 13px;
-    color: var(--van-text-color-2);
+    margin-top: 4px;
+    font-size: 12px;
+    letter-spacing: 0.02em;
+    color: var(--app-text-3);
     text-align: center;
-    margin-top: 12px;
 }
 </style>

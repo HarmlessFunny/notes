@@ -25,19 +25,20 @@ const { toolNames, isMutationTool, formatArgs } = useChatTools()
 .tool-list {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 6px;
 }
 
 .tool-card {
     display: flex;
     align-items: center;
-    gap: 6px;
+    flex-wrap: wrap;
+    gap: 8px;
     font-size: 12px;
-    background: var(--van-active-color);
-    border: 1px solid var(--van-border-color);
-    border-radius: 6px;
-    padding: 4px 8px;
-    color: var(--van-text-color-2);
+    background: var(--app-surface-2);
+    border: 1px solid var(--app-border);
+    border-radius: 10px;
+    padding: 6px 10px;
+    color: var(--app-text-2);
 }
 
 .tool-card.failed {
@@ -47,20 +48,24 @@ const { toolNames, isMutationTool, formatArgs } = useChatTools()
 
 .tool-name {
     font-weight: 600;
-    color: var(--van-text-color);
+    color: var(--app-text);
     flex-shrink: 0;
 }
 
 .tool-args {
-    font-family: monospace;
-    color: var(--van-text-color-2);
-    word-break: break-all;
+    flex: 1 1 60px;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--app-font-mono);
+    font-size: 11px;
+    color: var(--app-text-3);
 }
 
 .tool-summary {
-    word-break: break-all;
-    flex: 1;
-    min-width: 0;
+    flex: 0 0 auto;
+    white-space: nowrap;
 }
 
 .tool-status {
@@ -70,10 +75,10 @@ const { toolNames, isMutationTool, formatArgs } = useChatTools()
 }
 
 .tool-status.ok {
-    color: var(--van-success-color);
+    color: var(--app-success);
 }
 
 .tool-status.bad {
-    color: var(--van-danger-color);
+    color: var(--app-danger);
 }
 </style>

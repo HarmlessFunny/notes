@@ -1,12 +1,10 @@
 <template>
     <div class="container">
-        <div class="settings-card">
-            <van-tabs :model-value="route.path" @change="handleTabChange">
-                <van-tab name="/settings/base" :title="$t('settings.tabBasic')" />
-                <van-tab name="/settings/ai" :title="$t('settings.tabAi')" />
-            </van-tabs>
-            <router-view />
-        </div>
+        <van-tabs class="settings-tabs" :active="route.path" @change="handleTabChange">
+            <van-tab name="/settings/base" :title="$t('settings.tabBasic')" />
+            <van-tab name="/settings/ai" :title="$t('settings.tabAi')" />
+        </van-tabs>
+        <router-view />
     </div>
 </template>
 
@@ -27,22 +25,53 @@ function handleTabChange(name: string | number) {
 
 <style scoped>
 .container {
-    padding: 12px 10px;
-    font-family: var(--van-base-font);
-    line-height: 1.8;
-    color: var(--van-text-color);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 10px 14px 28px;
+    font-family: var(--app-font);
+    color: var(--app-text);
 }
 
-.settings-card {
-    background-color: var(--van-background-2);
-    border: 1px solid var(--van-border-color);
-    border-radius: 8px;
+.settings-tabs :deep(.van-tabs__wrap) {
+    height: 44px;
+    border-radius: var(--app-radius-md);
     overflow: hidden;
 }
 
-@media (max-width: 768px) {
+.settings-tabs :deep(.van-tabs__nav--line) {
+    box-sizing: border-box;
+    height: 44px;
+    padding: 4px;
+    background: var(--app-surface-2);
+    border-radius: var(--app-radius-md);
+}
+
+.settings-tabs :deep(.van-tabs__line) {
+    display: none;
+}
+
+.settings-tabs :deep(.van-tab) {
+    height: 36px;
+    padding: 0 8px;
+    border-radius: 10px;
+    color: var(--app-text-2);
+    font-size: 14px;
+    font-weight: 500;
+    transition: background-color 0.18s var(--app-ease), color 0.18s var(--app-ease),
+        box-shadow 0.18s var(--app-ease);
+}
+
+.settings-tabs :deep(.van-tab--active) {
+    background: var(--app-surface);
+    color: var(--app-text);
+    font-weight: 600;
+    box-shadow: var(--app-shadow-sm);
+}
+
+@media (max-width: 480px) {
     .container {
-        padding: 12px 8px;
+        padding: 8px 12px 24px;
     }
 }
 </style>

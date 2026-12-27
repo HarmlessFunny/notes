@@ -1,9 +1,15 @@
 name: Build and Release
 
+# GitHub Actions 的缓存按 ref 隔离：不同 tag 之间不能复用缓存，tag 构建只能读取
+# 默认分支（main）保存的缓存。因此 main 推送和手动触发也会执行构建来预热缓存，
+# 只有 tag 触发才会发布 Release。
 on:
   push:
     tags:
       - 'v*'
+    branches:
+      - main
+  workflow_dispatch:
 
 jobs:
   build-linux:
@@ -20,31 +26,39 @@ jobs:
           cache: 'npm'
 
       - name: Install Tauri system dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            libwebkit2gtk-4.1-dev \
-            libgtk-3-dev \
-            libsoup-3.0-dev \
-            libjavascriptcoregtk-4.1-dev \
-            librsvg2-dev \
-            patchelf \
-            build-essential \
-            curl \
-            wget \
-            file \
+        uses: awalsh128/cache-apt-pkgs-action@v2
+        with:
+          packages: >-
+            libwebkit2gtk-4.1-dev
+            libgtk-3-dev
+            libsoup-3.0-dev
+            libjavascriptcoregtk-4.1-dev
+            librsvg2-dev
+            patchelf
+            build-essential
+            curl
+            wget
+            file
             libssl-dev
+          version: "1.0"
 
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
 
       - name: Setup sccache
-        uses: mozilla/sccache-action@v0.0.8
+        uses: mozilla-actions/sccache-action@v0.0.11
 
       - name: Cache Cargo dependencies
         uses: Swatinem/rust-cache@v2
+        with:
+          # crate 在 src-tauri 下，target 目录不在仓库根目录
+          workspaces: "src-tauri -> target"
+          # 只在默认分支保存缓存；tag 运行只恢复不写入（tag 间缓存不互通）
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+          cache-on-failure: true
 
       - name: Update version from tag
+        if: startsWith(github.ref, 'refs/tags/')
         run: |
           ver="$GITHUB_REF_NAME"
           ver="${ver#v}"
@@ -69,8 +83,10 @@ jobs:
         run: ./build.sh
         env:
           RUSTC_WRAPPER: sccache
+          SCCACHE_GHA_ENABLED: "true"
 
       - name: Upload Linux artifact
+        if: startsWith(github.ref, 'refs/tags/')
         uses: actions/upload-artifact@v4
         with:
           name: linux
@@ -95,10 +111,31 @@ jobs:
           targets: aarch64-linux-android
 
       - name: Setup sccache
-        uses: mozilla/sccache-action@v0.0.8
+        uses: mozilla-actions/sccache-action@v0.0.11
 
       - name: Cache Cargo dependencies
         uses: Swatinem/rust-cache@v2
+        with:
+          # crate 在 src-tauri 下，target 目录不在仓库根目录
+          workspaces: "src-tauri -> target"
+          # 只在默认分支保存缓存；tag 运行只恢复不写入（tag 间缓存不互通）
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+          cache-on-failure: true
+
+      - name: Cache Gradle wrapper
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/wrapper/dists
+          key: gradle-wrapper-${{ runner.os }}-${{ hashFiles('src-tauri/gen/android/gradle/wrapper/gradle-wrapper.properties') }}
+
+      - name: Cache Android SDK packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            /usr/local/lib/android/sdk/ndk/27.2.12479018
+            /usr/local/lib/android/sdk/platforms/android-36
+            /usr/local/lib/android/sdk/build-tools/36.0.0
+          key: android-sdk-${{ runner.os }}-platform-36-ndk-27.2.12479018
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -115,6 +152,7 @@ jobs:
           packages: 'platform-tools platforms;android-36 build-tools;36.0.0 ndk;27.2.12479018'
 
       - name: Update version from tag
+        if: startsWith(github.ref, 'refs/tags/')
         run: |
           ver="$GITHUB_REF_NAME"
           ver="${ver#v}"
@@ -153,8 +191,10 @@ jobs:
           ./build.sh --android-only
         env:
           RUSTC_WRAPPER: sccache
+          SCCACHE_GHA_ENABLED: "true"
 
       - name: Upload Android artifact
+        if: startsWith(github.ref, 'refs/tags/')
         uses: actions/upload-artifact@v4
         with:
           name: android
@@ -162,6 +202,8 @@ jobs:
 
   release:
     needs: [build-linux, build-android]
+    # main / 手动触发只负责预热缓存，只有 tag 才发布 Release
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
       contents: write

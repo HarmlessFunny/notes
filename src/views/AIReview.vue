@@ -54,8 +54,9 @@
                         <div class="input-row">
                             <van-button v-if="visionEnabled" icon="photo-o" round :disabled="sending || uploading" @click="triggerUpload" />
                             <input v-if="visionEnabled" ref="fileInputRef" type="file" multiple accept="image/*" class="hidden-input" @change="onFileChange" />
-                            <van-field v-model="inputMessage" type="textarea" :autosize="{ maxHeight: 150 }"
-                                class="message-input" :placeholder="inputPlaceholder" @keydown="onInputKeydown" />
+                            <van-field v-model="inputMessage" type="textarea" :rows="1"
+                                :autosize="{ minHeight: 24, maxHeight: 150 }"
+                                class="message-input" :placeholder="$t('ai.inputPlaceholder')" @keydown="onInputKeydown" />
                             <van-button v-if="sending" class="stop-btn" icon="stop-circle" round :title="$t('ai.stop')"
                                 @click="stopGenerating" />
                             <van-button type="primary" class="send-btn" :icon="narrow ? 'tosend' : ''" :loading="sending"
@@ -108,9 +109,6 @@ const configured = computed(() => !!store.aiConfig.apiKey && !!store.aiConfig.ba
 const showThinking = computed(() => store.aiConfig.showThinking)
 
 const isCoarsePointer = window.matchMedia('(pointer: coarse)').matches
-const inputPlaceholder = computed(() => isCoarsePointer
-    ? t('ai.inputPlaceholderMobile')
-    : t('ai.inputPlaceholderDesktop'))
 
 const narrowMediaQuery = window.matchMedia('(max-width: 768px)')
 const narrow = ref(narrowMediaQuery.matches)
@@ -495,7 +493,7 @@ watch(chatMessages, () => {
 }
 
 .message-input :deep(.van-field__body) {
-    padding: 9px 14px;
+    padding: 8px 14px;
 }
 
 .message-input :deep(.van-field__control) {

@@ -43,7 +43,10 @@ function withId(msg: ChatMsg): ChatMsg {
 
 function buildSystemMessage() {
     const store = useCacheStore()
-    const prompt = store.aiConfig.systemPrompt || i18n.global.t('settings.api.defaultPrompt')
+    // vue-i18n 会把 {timestamp} 当成命名插值参数，不传参时会被替换成空字符串，
+    // 这里先原样保留占位符，再统一替换为当前毫秒时间戳
+    const prompt = store.aiConfig.systemPrompt
+        || i18n.global.t('settings.api.defaultPrompt', { timestamp: '{timestamp}' })
     return { role: 'system', content: prompt.replaceAll('{timestamp}', String(Date.now())) }
 }
 

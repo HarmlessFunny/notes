@@ -57,7 +57,7 @@
                 <div class="block-label">{{ $t('settings.api.systemPrompt') }}</div>
                 <van-field v-model="form.systemPrompt" type="textarea" class="prompt-field"
                     :autosize="{ minHeight: 100, maxHeight: 300 }"
-                    :placeholder="t('settings.api.defaultPrompt')" />
+                    :placeholder="t('settings.api.defaultPrompt', { timestamp: '{timestamp}' })" />
                 <div class="prompt-hint">
                     <span>{{ $t('settings.api.promptHint', { timestamp: '{timestamp}' }) }}</span>
                 </div>

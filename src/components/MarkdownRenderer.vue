@@ -255,6 +255,23 @@ onUnmounted(() => {
     color: var(--app-primary);
 }
 
+/* Vant 的全局重置移除了 ul/ol 的 list-style，这里恢复 Markdown 列表符号 */
+.markdown-body ul {
+    list-style-type: disc;
+}
+
+.markdown-body ul ul {
+    list-style-type: circle;
+}
+
+.markdown-body ul ul ul {
+    list-style-type: square;
+}
+
+.markdown-body ol {
+    list-style-type: decimal;
+}
+
 .markdown-body pre {
     border-radius: 12px;
     background-color: var(--app-surface-2);
